@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Запись на ремонт</title>
+<style>
+/* ==========================================================================
+   Стили приложения. Всё встроено в один файл, внешних зависимостей нет.
+   ========================================================================== */
+:root{
+  --bg:            #eef2f7;
+  --surface:       #ffffff;
+  --surface-2:     #f7f9fc;
+  --text:          #0f172a;
+  --muted:         #64748b;
+  --line:          #e2e8f0;
+  --line-soft:     #eef2f7;
+  --primary:       #1d4ed8;
+  --primary-dark:  #1e3a8a;
+  --danger:        #dc2626;
+  --shadow:        0 10px 30px rgba(15,23,42,.08);
+  --shadow-sm:     0 2px 10px rgba(15,23,42,.06);
+  --radius:        14px;
+  --hour:          60px;     /* высота одного часа на таймлайне */
+  --time-w:        66px;     /* ширина колонки времени */
+}
+
+*{box-sizing:border-box}
+html{scrollbar-gutter:stable}
+html,body{margin:0;padding:0}
+body.modal-open{overflow:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  font-size:15px;
+  line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+
+/* ---------- Каркас ---------- */
+.app{max-width:1400px;margin:0 auto;padding:22px 26px 60px}
+.notice{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px}
+.notice[hidden]{display:none}
+
+/* ---------- Шапка ---------- */
+.topbar{
+  background:linear-gradient(120deg,#14284b 0%,#1d4ed8 100%);
+  color:#fff;
+  border-radius:var(--radius);
+  padding:20px 24px;
+  box-shadow:var(--shadow);
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:18px;
+}
+.brand{display:flex;align-items:center;gap:14px;margin-right:auto}
+.brand-icon{
+  width:46px;height:46px;border-radius:12px;flex:none;
+  background:rgba(255,255,255,.14);
+  display:flex;align-items:center;justify-content:center;
+}
+.brand h1{font-size:21px;margin:0;letter-spacing:-.02em;font-weight:700}
+.brand p{margin:2px 0 0;font-size:12.5px;color:rgba(255,255,255,.72)}
+
+.datenav{display:flex;align-items:center;gap:8px}
+.nav-btn{
+  width:38px;height:38px;border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.08);color:#fff;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:19px;
+  transition:background .15s,transform .15s;
+}
+.nav-btn:hover{background:rgba(255,255,255,.2)}
+.nav-btn:active{transform:scale(.94)}
+.date-pill{
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+  color:#fff;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600;
+  min-width:172px;text-align:center;
+}
+.date-pill::-webkit-calendar-picker-indicator{filter:invert(1);cursor:pointer}
+.today-btn{
+  background:#fff;color:var(--primary-dark);border:0;border-radius:10px;
+  padding:10px 14px;font-weight:700;font-size:13.5px;white-space:nowrap;
+}
+.today-btn:hover{background:#e8eefc}
+.add-btn{
+  background:#22c55e;color:#fff;border:0;border-radius:10px;
+  padding:10px 18px;font-weight:700;font-size:14px;white-space:nowrap;
+  display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(34,197,94,.35);
+}
+.add-btn:hover{background:#16a34a}
+.add-btn .plus{font-size:20px;line-height:1}
+
+/* ---------- Сводка ---------- */
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:18px 0}
+.stat{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:14px 16px;box-shadow:var(--shadow-sm);display:flex;align-items:center;gap:12px;
+}
+.stat-icon{
+  width:38px;height:38px;border-radius:10px;flex:none;
+  display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;
+}
+.stat-label{font-size:12px;color:var(--muted);margin:0}
+.stat-value{font-size:21px;font-weight:750;margin:0;line-height:1.15}
+
+/* ---------- Доска ---------- */
+.board-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;
+}
+.board-title{
+  padding:16px 20px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.board-title h2{font-size:16px;margin:0}
+
+/* Переключатель вида: все записи / таймлайн дня */
+.view-tabs{display:flex;gap:3px;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:3px}
+.view-tab{border:0;background:transparent;border-radius:7px;padding:6px 11px;font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.view-tab:hover{color:var(--text)}
+.view-tab.active{background:#fff;color:var(--primary);box-shadow:var(--shadow-sm)}
+
+/* Таблица всех записей */
+.all-wrap{overflow-x:auto;padding-bottom:4px}
+.all-table{width:100%;min-width:760px;border-collapse:collapse;font-size:13px}
+.all-table th{
+  position:sticky;top:0;z-index:1;text-align:left;background:var(--surface-2);
+  font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+  font-weight:800;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+.all-table td{padding:10px 12px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+.all-table tbody tr{cursor:pointer}
+.all-table tbody tr:hover{background:#f8fbff}
+.all-table tbody tr.flash{animation:flashRow 1.8s ease-out}
+@keyframes flashRow{0%,35%{background:#dbeafe}100%{background:transparent}}
+.at-date{white-space:nowrap;font-weight:700;color:var(--primary-dark);font-variant-numeric:tabular-nums}
+.at-time{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+.at-client{font-weight:700}
+.at-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.at-status{font-size:11px;font-weight:800;padding:3px 8px;border-radius:20px;display:inline-block;white-space:nowrap}
+.at-work{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.empty-row td{text-align:center;color:var(--muted);padding:26px 14px}
+
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+.board-scroll{overflow-x:auto}
+/* Показываем только выбранную вкладку */
+.board-card.view-all .board-scroll{display:none}
+.board-card.view-day .all-wrap{display:none}
+.board-wrap{min-width:760px}
+.board-head,.board{
+  display:grid;
+  grid-template-columns:var(--time-w) repeat(3,minmax(0,1fr));
+}
+.board-head{
+  height:48px;align-items:stretch;
+  background:var(--surface-2);border-bottom:1px solid var(--line);
+}
+.head-time{
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;
+  border-right:1px solid var(--line);
+}
+.head-post{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  font-weight:700;font-size:14px;border-right:1px solid var(--line);
+}
+.head-post:last-child{border-right:0}
+.post-badge{
+  width:26px;height:26px;border-radius:8px;color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;
+}
+.post-1{background:#2563eb}.post-2{background:#7c3aed}.post-3{background:#0891b2}
+
+.board{position:relative;height:calc(var(--hour) * 14)}
+.time-col{
+  position:relative;border-right:1px solid var(--line);background:var(--surface-2);
+}
+.time-label{
+  position:absolute;right:10px;transform:translateY(-50%);
+  font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;
+}
+.time-label:first-child{transform:translateY(2px)}
+.post-col{
+  position:relative;border-right:1px solid var(--line);
+  background-image:
+    repeating-linear-gradient(to bottom,var(--line) 0,var(--line) 1px,transparent 1px,transparent var(--hour)),
+    repeating-linear-gradient(to bottom,var(--line-soft) 0,var(--line-soft) 1px,transparent 1px,transparent calc(var(--hour) / 2));
+  background-position:0 0,0 calc(var(--hour) / 2);
+  cursor:crosshair;
+}
+.post-col:last-of-type{border-right:0}
+.post-col:hover{background-color:rgba(29,78,216,.018)}
+
+/* Плашка записи */
+.booking{
+  position:absolute;left:6px;right:6px;border-radius:9px;
+  padding:7px 9px;overflow:hidden;cursor:pointer;z-index:2;
+  border:1px solid transparent;border-left-width:4px;
+  box-shadow:0 2px 8px rgba(15,23,42,.10);
+  transition:transform .12s,box-shadow .12s;
+}
+.booking:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(15,23,42,.16);z-index:4}
+.b-time{font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;opacity:.85}
+.b-client{font-size:13.5px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.b-car{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+.b-work{font-size:11px;margin-top:4px;opacity:.9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.b-tag{
+  position:absolute;right:6px;top:6px;font-size:9px;font-weight:800;
+  padding:2px 6px;border-radius:20px;text-transform:uppercase;letter-spacing:.04em;
+  background:rgba(255,255,255,.75);
+}
+.booking.short .b-work,.booking.short .b-car{display:none}
+.booking.tiny .b-tag,.booking.tiny .b-time{display:none}
+.booking.tiny{padding:3px 7px}
+.booking.tiny .b-client{font-size:12px;margin-top:0}
+
+/* Две машины в одно время — плашки встают рядом */
+.booking.narrow .b-client{font-size:12px}
+.booking.narrow .b-car,.booking.narrow .b-work{display:none}
+.booking.narrow .b-tag{font-size:8px;padding:2px 4px}
+.booking.narrow.tiny .b-time{display:none}
+.booking.narrow .b-to{font-size:10px}
+
+/* След записи, перенесённой на другой день */
+.booking.moved{
+  border-style:dashed;border-left-width:3px;box-shadow:none;
+}
+.booking.moved:hover{transform:none;box-shadow:none}
+.booking.moved .b-client{text-decoration:line-through;text-decoration-color:#94a3b8;color:#475569}
+.booking.moved .b-to{
+  font-size:11px;font-weight:700;color:#475569;margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* Текущее время */
+.now-line{
+  position:absolute;left:var(--time-w);right:0;height:2px;
+  background:#ef4444;z-index:5;pointer-events:none;
+}
+.now-line::before{
+  content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;
+  border-radius:50%;background:#ef4444;
+}
+.now-line b{
+  position:absolute;right:8px;top:-9px;background:#ef4444;color:#fff;
+  font-size:10px;padding:1px 6px;border-radius:5px;font-variant-numeric:tabular-nums;
+}
+
+/* ---------- Ближайшие записи (справа от доски) ---------- */
+.work-area{display:grid;grid-template-columns:minmax(0,1fr) 274px;gap:16px;align-items:start}
+.side-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);overflow:hidden;position:sticky;top:16px;
+}
+.side-head{
+  padding:11px 14px;border-bottom:1px solid var(--line);
+  background:var(--surface-2);display:flex;align-items:center;justify-content:space-between;
+}
+.side-head h3{
+  margin:0;font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;
+  color:var(--muted);font-weight:800;
+}
+.side-count{
+  font-size:11px;font-weight:800;color:var(--primary);background:#eff6ff;
+  border-radius:20px;padding:2px 8px;
+}
+.up-body{padding:7px 8px}
+.up-mini{
+  padding:8px 9px;border-radius:8px;border-left:3px solid var(--line);
+  cursor:pointer;margin-bottom:4px;
+}
+.up-mini:last-child{margin-bottom:0}
+.up-mini:hover{background:var(--surface-2)}
+.um-top{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700}
+.um-date{color:var(--primary)}
+.um-time{margin-left:auto;font-variant-numeric:tabular-nums}
+.um-client{
+  font-size:12.5px;font-weight:650;margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.um-car{
+  font-size:11px;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.up-more{
+  font-size:11px;color:var(--muted);text-align:center;
+  padding:8px 4px 3px;margin-top:4px;border-top:1px solid var(--line-soft);
+}
+.mini-post{font-size:10px;font-weight:800;color:#fff;border-radius:5px;padding:1px 6px;display:inline-block}
+.empty{color:var(--muted);font-size:12.5px;padding:14px 6px;text-align:center}
+
+/* ---------- Подвал ---------- */
+.footer{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
+  margin-top:18px;font-size:12.5px;color:var(--muted);
+}
+.footer-actions{display:flex;gap:8px;flex-wrap:wrap}
+.link-btn{
+  background:var(--surface);border:1px solid var(--line);border-radius:8px;
+  padding:7px 11px;color:var(--muted);font-size:12.5px;
+}
+.link-btn:hover{color:var(--primary);border-color:#bfdbfe;background:#f8fbff}
+.link-btn.danger:hover{color:var(--danger);border-color:#fecaca;background:#fff7f7}
+
+/* ---------- Модальное окно ---------- */
+.overlay{
+  position:fixed;inset:0;background:rgba(15,23,42,.5);
+  display:none;align-items:center;justify-content:center;padding:20px;z-index:50;
+}
+.overlay.open{display:flex}
+.modal{
+  background:var(--surface);width:min(560px,100%);max-height:92vh;overflow-y:auto;
+  overscroll-behavior:contain; /* прокрутка окна не прокручивает страницу под ним */
+  border-radius:16px;box-shadow:0 24px 60px rgba(15,23,42,.28);
+}
+.modal-head{
+  padding:18px 22px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.modal-head h3{margin:0;font-size:18px}
+.x-btn{
+  width:32px;height:32px;border:0;background:var(--surface-2);border-radius:8px;
+  font-size:20px;line-height:1;color:var(--muted);
+}
+.x-btn:hover{background:#e2e8f0;color:var(--text)}
+.modal-body{padding:20px 22px}
+.grid-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{font-size:12.5px;font-weight:650;color:var(--muted)}
+.field input,.field select,.field textarea{
+  width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:9px 11px;
+  background:#fff;outline:none;transition:border-color .15s,box-shadow .15s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--primary);box-shadow:0 0 0 3px rgba(29,78,216,.12);
+}
+.field textarea{resize:vertical;min-height:64px}
+.hint{font-size:11.5px;color:var(--muted)}
+.error{
+  display:none;margin-top:14px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;
+  padding:10px 12px;border-radius:9px;font-size:13px;
+}
+.error.show{display:block}
+.modal-foot{
+  padding:14px 22px 20px;display:flex;gap:10px;align-items:center;
+}
+.btn{
+  border:0;border-radius:9px;padding:10px 18px;font-weight:700;font-size:14px;
+}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-ghost{background:var(--surface-2);color:var(--text);border:1px solid var(--line)}
+.btn-ghost:hover{background:#e8edf4}
+.btn-delete{background:#fff1f2;color:var(--danger);border:1px solid #fecaca;margin-right:auto}
+.btn-delete:hover{background:#ffe4e6}
+.btn-move{background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe}
+.btn-move:hover{background:#e0e7ff}
+.btn[hidden]{display:none}
+.input-row{display:flex;gap:8px;align-items:center}
+.input-row input{flex:1;min-width:0}
+.mini-btn{
+  background:#eff6ff;color:var(--primary);border:1px solid #bfdbfe;
+  border-radius:9px;padding:9px 10px;font-size:12px;font-weight:700;white-space:nowrap;
+}
+.mini-btn:hover{background:#dbeafe}
+.move-info{
+  background:#f8fbff;border:1px solid #dbeafe;border-left:3px solid var(--primary);
+  border-radius:9px;padding:10px 12px;font-size:13px;margin-bottom:16px;color:#1e3a8a;
+}
+#mDurationHint{margin-top:10px;font-weight:600;color:var(--primary)}
+#mDurationHint.over{color:var(--danger)}
+
+/* ---------- Уведомление ---------- */
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);
+  background:#0f172a;color:#fff;padding:11px 18px;border-radius:10px;
+  font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:80;
+  box-shadow:0 10px 25px rgba(0,0,0,.25);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Печать ---------- */
+@media print{
+  body{background:#fff}
+  .topbar,.footer,.board-title .legend,.board-title .view-tabs,.add-btn,.now-line,.side-card{display:none!important}
+  .app{padding:0;max-width:none}
+  .work-area{display:block}
+  .board-card,.stat{box-shadow:none}
+  .board-scroll{overflow:visible}
+}
+
+/* ---------- Узкие экраны ---------- */
+@media(max-width:1100px){
+  .work-area{grid-template-columns:1fr}
+  .side-card{position:static}
+  .side-card .up-body{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+  .up-more{grid-column:1/-1}
+}
+@media(max-width:900px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app{padding:14px 14px 40px}
+  .brand h1{font-size:18px}
+  .topbar{padding:16px}
+}
+@media(max-width:560px){
+  .grid-form{grid-template-columns:1fr}
+  .datenav{order:3;width:100%;justify-content:center}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="notice" id="launchNotice" hidden>Приложение открыто прямо из файла. Чтобы данные хранились в папке приложения и переносились вместе с ней, запускайте <b>«Запись на ремонт.exe»</b>.</div>
+
+  <!-- ============ ШАПКА ============ -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2v3M5 5l2 2M19 5l-2 2M2 12h3M19 12h3"/>
+          <path d="M8 19a4 4 0 0 0 8 0"/><rect x="5" y="9" width="14" height="7" rx="3"/>
+          <path d="M8 13h.01M16 13h.01"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Запись на ремонт</h1>
+        <p>Автосервис · 3 поста · всё работает без интернета</p>
+      </div>
+    </div>
+
+    <div class="datenav">
+      <button class="nav-btn" id="prevDay" title="Предыдущий день" aria-label="Предыдущий день">‹</button>
+      <input type="date" class="date-pill" id="datePicker" aria-label="Дата">
+      <button class="nav-btn" id="nextDay" title="Следующий день" aria-label="Следующий день">›</button>
+      <button class="today-btn" id="todayBtn">Сегодня</button>
+    </div>
+
+    <button class="add-btn" id="addBtn"><span class="plus">+</span> Новая запись</button>
+  </header>
+
+  <!-- ============ СВОДКА ============ -->
+  <section class="stats" id="stats"></section>
+
+  <!-- ============ ДОСКА ПОСТОВ + БОКОВАЯ ПАНЕЛЬ ============ -->
+  <div class="work-area">
+  <section class="board-card view-all">
+    <div class="board-title">
+      <h2 id="boardTitle">Все записи</h2>
+      <div class="view-tabs" role="group" aria-label="Вид расписания">
+        <button type="button" class="view-tab active" id="viewAllBtn">Все записи</button>
+        <button type="button" class="view-tab" id="viewDayBtn">Таймлайн дня</button>
+      </div>
+      <div class="legend">
+        <span><i style="background:#3b82f6"></i> Запланировано</span>
+        <span><i style="background:#f59e0b"></i> В работе</span>
+        <span><i style="background:#10b981"></i> Готово</span>
+        <span><i style="background:#94a3b8"></i> Отменено</span>
+      </div>
+    </div>
+
+    <!-- ВСЕ ЗАПИСИ: таблица со всех дат, открыта по умолчанию -->
+    <div class="all-wrap" id="allWrap">
+      <table class="all-table">
+        <thead>
+          <tr>
+            <th>Дата</th><th>Пост</th><th>Время</th><th>Клиент</th>
+            <th>Авто</th><th>Работа</th><th>Статус</th><th>Стоимость</th>
+          </tr>
+        </thead>
+        <tbody id="allBody"></tbody>
+      </table>
+    </div>
+
+    <div class="board-scroll">
+      <div class="board-wrap">
+        <div class="board-head">
+          <div class="head-time">Время</div>
+          <div class="head-post"><span class="post-badge post-1">1</span> Пост 1</div>
+          <div class="head-post"><span class="post-badge post-2">2</span> Пост 2</div>
+          <div class="head-post"><span class="post-badge post-3">3</span> Пост 3</div>
+        </div>
+        <div class="board" id="board">
+          <div class="time-col" id="timeCol"></div>
+          <div class="post-col" data-post="1"></div>
+          <div class="post-col" data-post="2"></div>
+          <div class="post-col" data-post="3"></div>
+          <div class="now-line" id="nowLine" hidden><b id="nowLabel"></b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ БЛИЖАЙШИЕ ЗАПИСИ СПРАВА ============ -->
+  <aside class="side-card">
+    <div class="side-head">
+      <h3>Ближайшие</h3><span class="side-count" id="upCount">0</span>
+    </div>
+    <div class="up-body" id="upcoming"></div>
+  </aside>
+  </div>
+
+  <!-- ============ ПОДВАЛ ============ -->
+  <footer class="footer">
+    <span id="dataNote">Данные хранятся в папке приложения (<b>Profile</b>) — копируйте всю папку целиком, и записи переедут вместе с ней.</span>
+    <div class="footer-actions">
+      <button class="link-btn" id="exportBtn">⬇ Экспорт в файл</button>
+      <button class="link-btn" id="importBtn">⬆ Загрузить из файла</button>
+      <button class="link-btn" id="printBtn">🖨 Печать</button>
+      <button class="link-btn danger" id="clearBtn">Очистить всё</button>
+    </div>
+    <input type="file" id="fileInput" accept=".json,application/json" hidden>
+  </footer>
+</div>
+
+<!-- ============ МОДАЛЬНОЕ ОКНО ============ -->
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h3 id="modalTitle">Новая запись</h3>
+      <button class="x-btn" id="closeBtn" aria-label="Закрыть">×</button>
+    </div>
+    <form id="form" novalidate>
+      <div class="modal-body">
+        <div class="grid-form">
+          <div class="field">
+            <label for="fDate">Дата *</label>
+            <div class="input-row">
+              <input type="date" id="fDate" required>
+              <button type="button" class="mini-btn" id="fNextDayBtn" title="Перенести дату на следующий день">Следующий день →</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fPost">Пост *</label>
+            <select id="fPost">
+              <option value="1">Пост 1</option>
+              <option value="2">Пост 2</option>
+              <option value="3">Пост 3</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fStart">Начало *</label>
+            <input type="time" id="fStart" step="1800" min="08:00" max="21:00" required>
+          </div>
+          <div class="field">
+            <label for="fDuration">Длительность</label>
+            <select id="fDuration">
+              <option value="60" selected>1 час</option>
+              <option value="120">2 часа</option>
+              <option value="180">3 часа</option>
+              <option value="240">4 часа</option>
+              <option value="300">5 часов</option>
+              <option value="360">6 часов</option>
+              <option value="480">8 часов</option>
+              <option value="840">Весь день (08:00–22:00)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fClient">Клиент *</label>
+            <input type="text" id="fClient" maxlength="60" placeholder="Имя или организация" required>
+          </div>
+          <div class="field">
+            <label for="fPhone">Телефон</label>
+            <input type="tel" id="fPhone" maxlength="30" placeholder="+7 (999) 000-00-00">
+          </div>
+          <div class="field">
+            <label for="fCar">Автомобиль</label>
+            <input type="text" id="fCar" maxlength="60" placeholder="MARKA, модель">
+          </div>
+          <div class="field">
+            <label for="fPlate">Госномер</label>
+            <input type="text" id="fPlate" maxlength="20" placeholder="А123ВС 96">
+          </div>
+          <div class="field">
+            <label for="fStatus">Статус</label>
+            <select id="fStatus">
+              <option value="planned">Запланировано</option>
+              <option value="active">В работе</option>
+              <option value="done">Готово</option>
+              <option value="canceled">Отменено</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fPrice">Стоимость, ₽</label>
+            <input type="number" id="fPrice" min="0" step="100" placeholder="не указана">
+          </div>
+          <div class="field full">
+            <label for="fWork">Что делаем</label>
+            <textarea id="fWork" maxlength="400" placeholder="Например: замена масла, диагностика подвески"></textarea>
+          </div>
+        </div>
+        <div class="error" id="error"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-delete" id="deleteBtn" hidden>Удалить</button>
+        <button type="button" class="btn btn-move" id="moveBtn" hidden>Перенести →</button>
+        <button type="button" class="btn btn-ghost" id="cancelBtn">Отмена</button>
+        <button type="submit" class="btn btn-primary" id="saveBtn">Сохранить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ ОКНО ПЕРЕНОСА ============ -->
+<div class="overlay" id="moveOverlay">
+  <div class="modal" style="width:min(460px,100%)" role="dialog" aria-modal="true" aria-labelledby="moveTitle">
+    <div class="modal-head">
+      <h3 id="moveTitle">Перенести запись</h3>
+      <button class="x-btn" id="mCloseBtn" aria-label="Закрыть">×</button>
+    </div>
+    <form id="moveForm" novalidate>
+      <div class="modal-body">
+        <div class="move-info" id="mInfo"></div>
+        <div class="grid-form">
+          <div class="field full">
+            <label for="mDate">Новая дата *</label>
+            <div class="input-row">
+              <input type="date" id="mDate" required>
+              <button type="button" class="mini-btn" id="mNextDayBtn">Следующий день →</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="mStart">Начало *</label>
+            <input type="time" id="mStart" step="1800" min="08:00" max="21:00" required>
+          </div>
+          <div class="field">
+            <label for="mEnd">До какого времени *</label>
+            <input type="time" id="mEnd" step="1800" min="08:30" max="22:00" required>
+          </div>
+        </div>
+        <div class="hint" id="mDurationHint"></div>
+        <div class="error" id="mError"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" id="mCancelBtn">Отмена</button>
+        <button type="submit" class="btn btn-primary">Перенести</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==========================================================================
+   Логика приложения. Данные хранятся в localStorage браузера.
+   ========================================================================== */
+(function(){
+  'use strict';
+
+  // --- Константы ---
+  var KEY = 'zapis-na-remont-v1';
+  var START = 8 * 60;        // начало рабочего дня, 08:00
+  var END   = 22 * 60;       // конец рабочего дня, 22:00
+  var MAX_DURATION = 840;    // максимальная длительность — весь рабочий день (08:00–22:00)
+  var MAX_OVERLAP  = 2;      // сколько машин можно записать на пост в одно время
+  var HOUR_H = 60;           // высота часа в пикселях (совпадает с --hour)
+
+  var STATUS = {
+    planned:  { label:'Запланировано', color:'#2563eb', bg:'#eff6ff' },
+    active:   { label:'В работе',      color:'#d97706', bg:'#fffbeb' },
+    done:     { label:'Готово',        color:'#059669', bg:'#ecfdf5' },
+    canceled: { label:'Отменено',      color:'#64748b', bg:'#f1f5f9' },
+    moved:    { label:'Перенесено',    color:'#64748b', bg:'#f8fafc' }
+  };
+
+  // view: 'all' — таблица всех записей (по умолчанию), 'day' — таймлайн выбранного дня
+  var state = { date: todayISO(), bookings: [], view: 'all' };
+  var editingId = null;
+
+  // --- Вспомогательные функции ---
+  function $(id){ return document.getElementById(id); }
+
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+
+  function todayISO(){ var d = new Date(); return iso(d); }
+
+  function iso(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+
+  function parseISO(s){
+    var p = s.split('-');
+    return new Date(+p[0], +p[1]-1, +p[2]);
+  }
+
+  function shiftDate(s, days){ var d = parseISO(s); d.setDate(d.getDate()+days); return iso(d); }
+
+  function timeToMin(t){
+    if(t == null) return NaN;
+    var p = String(t).trim().split(':');
+    if(p.length < 2) return NaN;
+    var h = +p[0], m = +p[1];
+    if(!isFinite(h) || !isFinite(m) || h < 0 || h > 23 || m < 0 || m > 59) return NaN;
+    return h * 60 + m;
+  }
+
+  function minToTime(m){
+    if(m == null || String(m).trim() === '') return '';
+    m = +m;
+    if(!isFinite(m) || m < 0) return '';
+    m = Math.floor(m);
+    return pad(Math.floor(m/60)) + ':' + pad(m%60);
+  }
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  function fmtDateLong(s){
+    return new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(parseISO(s));
+  }
+
+  function fmtDateShort(s){
+    return new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short'}).format(parseISO(s));
+  }
+
+  function uid(){
+    return 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+  }
+
+  function toast(msg){
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+  }
+
+  // --- Хранение ---
+  // Удаляет осиротевшие следы переноса и схлопывает дубли на пару (originId, date),
+  // оставляя последний след. Возвращает true, если список изменился.
+  function cleanupMovedTraces(){
+    var before = state.bookings.length;
+    var live = {};
+    state.bookings.forEach(function(b){
+      if(b && b.status !== 'moved' && b.id) live[b.id] = true;
+    });
+    state.bookings = state.bookings.filter(function(b){
+      if(!b || b.status !== 'moved') return true;
+      return !!(b.originId && live[b.originId]);
+    });
+    var seen = {};
+    for(var i = state.bookings.length - 1; i >= 0; i--){
+      var tr = state.bookings[i];
+      if(!tr || tr.status !== 'moved') continue;
+      var key = String(tr.originId) + '\u0000' + String(tr.date);
+      if(seen[key]) state.bookings.splice(i, 1);
+      else seen[key] = true;
+    }
+    return state.bookings.length !== before;
+  }
+
+  function load(){
+    var parsed = false;
+    try{
+      var raw = localStorage.getItem(KEY);
+      state.bookings = raw ? JSON.parse(raw) : [];
+      if(!Array.isArray(state.bookings)) state.bookings = [];
+      parsed = true;
+    }catch(e){
+      state.bookings = [];
+      toast('Не удалось прочитать сохранённые данные');
+    }
+    if(cleanupMovedTraces() && parsed) save();
+  }
+
+  function save(){
+    try{
+      localStorage.setItem(KEY, JSON.stringify(state.bookings));
+    }catch(e){
+      toast('Не удалось сохранить данные в браузере');
+    }
+  }
+
+  // --- Проверка пересечений ---
+  // На одном посту в одно время допускается до двух машин.
+  function overlapCount(post, date, startMin, endMin, ignoreId){
+    return state.bookings.filter(function(b){
+      if(b.id === ignoreId || b.date !== date || +b.post !== post ||
+         b.status === 'canceled' || b.status === 'moved') return false;
+      var s = timeToMin(b.start), e = s + (+b.duration);
+      return startMin < e && endMin > s;
+    }).length;
+  }
+
+  function conflict(post, date, startMin, endMin, ignoreId){
+    return overlapCount(post, date, startMin, endMin, ignoreId) >= MAX_OVERLAP;
+  }
+
+  // Раскладывает пересекающиеся записи по «дорожкам», чтобы обе были видны.
+  function assignLanes(items){
+    var sorted = items.slice().sort(function(a,b){
+      return timeToMin(a.start) - timeToMin(b.start) || (+a.duration) - (+b.duration);
+    });
+    var ends = [], lanes = {}, count = 0;
+    sorted.forEach(function(b){
+      var s = timeToMin(b.start), e = s + (+b.duration || 0);
+      var lane = 0;
+      while(ends[lane] != null && ends[lane] > s) lane++;
+      ends[lane] = e;
+      lanes[b.id] = lane;
+      if(lane + 1 > count) count = lane + 1;
+    });
+    return { map:lanes, count:count };
+  }
+
+  // --- Отрисовка сводки ---
+  function renderStats(){
+    // В режиме «Все записи» считаем всё, в режиме дня — только выбранную дату.
+    // Следы перенесённых записей за записи не считаем.
+    var all = state.view === 'all';
+    var pool = state.bookings.filter(function(b){
+      return b.status !== 'moved' && (all || b.date === state.date);
+    });
+    var cards = [
+      { label: all ? 'Всего записей' : 'Записей на день', value:pool.length, ic:'▦', bg:'#eff6ff', fg:'#2563eb' },
+      { label:'В работе', value:pool.filter(function(b){return b.status==='active';}).length, ic:'▶', bg:'#fffbeb', fg:'#d97706' },
+      { label:'Пост 1', value:pool.filter(function(b){return +b.post===1 && b.status!=='canceled';}).length, ic:'1', bg:'#dbeafe', fg:'#1d4ed8' },
+      { label:'Пост 2', value:pool.filter(function(b){return +b.post===2 && b.status!=='canceled';}).length, ic:'2', bg:'#ede9fe', fg:'#6d28d9' },
+      { label:'Пост 3', value:pool.filter(function(b){return +b.post===3 && b.status!=='canceled';}).length, ic:'3', bg:'#cffafe', fg:'#0e7490' }
+    ];
+    $('stats').innerHTML = cards.map(function(c){
+      return '<div class="stat">' +
+        '<div class="stat-icon" style="background:'+c.bg+';color:'+c.fg+'">'+c.ic+'</div>' +
+        '<div><p class="stat-label">'+c.label+'</p><p class="stat-value">'+c.value+'</p></div>' +
+      '</div>';
+    }).join('');
+  }
+
+  // --- Отрисовка таймлайна ---
+  function renderBoard(){
+    if(state.view === 'all') return; // в этом виде таймлайн скрыт
+    // Шкала времени
+    var labels = '';
+    for(var h = START/60; h <= END/60; h++){
+      labels += '<div class="time-label" style="top:'+((h-START/60)*HOUR_H)+'px">'+pad(h)+':00</div>';
+    }
+    $('timeCol').innerHTML = labels;
+
+    // Колонки постов
+    Array.prototype.forEach.call(document.querySelectorAll('.post-col'), function(col){
+      var post = +col.getAttribute('data-post');
+      var items = state.bookings.filter(function(b){ return b.date === state.date && +b.post === post; });
+      var lanes = assignLanes(items);
+      var html = items.map(function(b){
+        var s = timeToMin(b.start);
+        var e = s + (+b.duration);
+        var boardH = (END - START) / 60 * HOUR_H;
+        var top = (s - START) / 60 * HOUR_H;
+        var height = Math.max((+b.duration) / 60 * HOUR_H - 3, 22);
+        var st = STATUS[b.status] || STATUS.planned;
+        var moved = b.status === 'moved';
+        if(moved){
+          // Компактный след на старом дне, но не выходит за нижнюю границу доски
+          height = Math.min(62, Math.max(boardH - top, 0));
+        }
+        var cls = 'booking' + (moved ? ' moved' : '') +
+                  (height < 45 ? ' short' : '') + (height < 34 ? ' tiny' : '') +
+                  (lanes.count > 1 ? ' narrow' : '');
+        var timeText = b.start + '–' + minToTime(e);
+        var style = 'top:'+top+'px;height:'+height+'px;' +
+                    'background:'+st.bg+';border-color:'+st.color;
+        // Пересекающиеся записи делим по ширине колонки, чтобы обе были видны
+        if(lanes.count > 1){
+          var pct = 100 / lanes.count;
+          style += ';left:calc(' + (lanes.map[b.id] * pct) + '% + 6px)' +
+                   ';right:auto;width:calc(' + pct + '% - 9px)';
+        }
+        if(moved){
+          var to = b.movedTo
+            ? '→ ' + esc(fmtDateShort(b.movedTo.date)) + ', ' +
+              esc(b.movedTo.start) + (b.movedTo.end ? '–' + esc(b.movedTo.end) : '')
+            : '→ перенесено';
+          return '<div class="'+cls+'" data-id="'+b.id+'" style="'+style+'">' +
+                 '<span class="b-tag" style="color:'+st.color+'">'+st.label+'</span>' +
+                 '<div class="b-time">'+timeText+'</div>' +
+                 '<div class="b-client">'+esc(b.client)+'</div>' +
+                 '<div class="b-to">'+to+'</div></div>';
+        }
+        var work = b.work ? '<div class="b-work">'+esc(b.work)+'</div>' : '';
+        var car = b.car ? '<div class="b-car">'+esc(b.car)+(b.plate?' · '+esc(b.plate):'')+'</div>' : '';
+        return '<div class="'+cls+'" data-id="'+b.id+'" style="'+style+'">' +
+               '<span class="b-tag" style="color:'+st.color+'">'+st.label+'</span>' +
+               '<div class="b-time">'+timeText+'</div>' +
+               '<div class="b-client">'+esc(b.client)+'</div>' + car + work +
+               (b.price ? '<div class="b-work">'+esc(b.price)+' ₽</div>' : '') +
+               '</div>';
+      }).join('');
+      col.innerHTML = html;
+    });
+
+    // Линия текущего времени
+    var line = $('nowLine');
+    var now = new Date();
+    var nowMin = now.getHours()*60 + now.getMinutes();
+    if(state.date === todayISO() && nowMin >= START && nowMin <= END){
+      line.hidden = false;
+      line.style.top = ((nowMin - START)/60*HOUR_H) + 'px';
+      $('nowLabel').textContent = minToTime(nowMin);
+    }else{
+      line.hidden = true;
+    }
+
+  }
+
+  // --- Отрисовка компактного списка справа от доски ---
+  function renderUpcoming(){
+    var today = todayISO();
+    var all = state.bookings.filter(function(b){
+      return b.date >= today && b.status !== 'canceled' && b.status !== 'moved';
+    }).sort(function(a,b){
+      return (a.date + a.start).localeCompare(b.date + b.start);
+    });
+    var list = all.slice(0, 5); // только несколько строк «для глаза»
+
+    $('upCount').textContent = all.length;
+
+    if(!list.length){
+      $('upcoming').innerHTML = '<div class="empty">Пока нет предстоящих записей</div>';
+      return;
+    }
+
+    var html = list.map(function(b){
+      var st = STATUS[b.status] || STATUS.planned;
+      var pr = 'post-' + (+b.post);
+      var car = b.car
+        ? '<div class="um-car">'+esc(b.car)+(b.plate?' · '+esc(b.plate):'')+'</div>'
+        : '';
+      return '<div class="up-mini" data-date="'+b.date+'" data-id="'+b.id+'" style="border-left-color:'+st.color+'">' +
+        '<div class="um-top"><span class="mini-post '+pr+'">'+b.post+'</span>' +
+          '<span class="um-date">'+fmtDateShort(b.date)+'</span>' +
+          '<span class="um-time">'+b.start+'</span></div>' +
+        '<div class="um-client">'+esc(b.client)+'</div>' + car +
+        '</div>';
+    }).join('');
+    if(all.length > list.length){
+      html += '<div class="up-more">ещё ' + (all.length - list.length) + ' …</div>';
+    }
+    $('upcoming').innerHTML = html;
+  }
+
+  // --- Отрисовка таблицы со всеми записями (все даты сразу) ---
+  function renderAllTable(){
+    var rows = state.bookings.slice().sort(function(a,b){
+      return (a.date + ' ' + a.start).localeCompare(b.date + ' ' + b.start);
+    });
+    if(!rows.length){
+      $('allBody').innerHTML = '<tr class="empty-row"><td colspan="8">Записей пока нет. Нажмите «Новая запись» или откройте вкладку «Таймлайн дня» и щёлкните по свободному месту.</td></tr>';
+      return;
+    }
+    $('allBody').innerHTML = rows.map(function(b){
+      var st = STATUS[b.status] || STATUS.planned;
+      var end = minToTime(timeToMin(b.start) + (+b.duration || 0));
+      var moved = b.status === 'moved';
+      var statusHtml = '<span class="at-status" style="color:'+st.color+';background:'+st.bg+'">'+st.label+'</span>';
+      if(moved){
+        var mt = b.movedTo;
+        statusHtml += '<div class="at-sub">' + (mt
+          ? '→ ' + esc(fmtDateShort(mt.date)) + ', ' + esc(mt.start) + (mt.end ? '–' + esc(mt.end) : '')
+          : '→ перенесено') + '</div>';
+      }
+      var car = [b.car, b.plate].filter(function(x){ return x; }).map(esc).join(' · ');
+      var phone = b.phone ? '<div class="at-sub">'+esc(b.phone)+'</div>' : '';
+      var work = b.work ? esc(b.work) : '';
+      var price = b.price ? esc(b.price) + ' ₽' : '—';
+      return '<tr id="row-'+b.id+'" data-id="'+b.id+'">' +
+        '<td class="at-date">'+esc(fmtDateShort(b.date))+'</td>' +
+        '<td><span class="mini-post post-'+(+b.post)+'">'+(+b.post)+'</span></td>' +
+        '<td class="at-time">'+esc(b.start)+'–'+end+'</td>' +
+        '<td><div class="at-client">'+esc(b.client)+'</div>'+phone+'</td>' +
+        '<td>'+(car || '—')+'</td>' +
+        '<td><div class="at-work" title="'+work+'">'+(work || '—')+'</div></td>' +
+        '<td>'+statusHtml+'</td>' +
+        '<td class="at-time">'+price+'</td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  function renderAll(){
+    var card = document.querySelector('.board-card');
+    var all = state.view === 'all';
+    card.classList.toggle('view-all', all);
+    card.classList.toggle('view-day', !all);
+    $('viewAllBtn').classList.toggle('active', all);
+    $('viewDayBtn').classList.toggle('active', !all);
+    $('boardTitle').textContent = all ? 'Все записи' : 'Расписание · ' + fmtDateLong(state.date);
+    renderStats();
+    renderAllTable();
+    renderBoard();
+    renderUpcoming();
+  }
+
+  // --- Работа с формой ---
+  function setError(el, msg){
+    if(!msg){ el.classList.remove('show'); return; }
+    el.textContent = msg;
+    el.classList.add('show');
+  }
+
+  // Текст длительности: «30 мин», «1 ч», «1 ч 30 мин».
+  function durationText(min){
+    min = +min;
+    if(!isFinite(min) || min < 0) return '';
+    var h = Math.floor(min / 60);
+    var m = Math.round(min % 60);
+    var parts = [];
+    if(h > 0) parts.push(h + ' ч');
+    if(m > 0) parts.push(m + ' мин');
+    if(!parts.length) parts.push('0 мин');
+    return parts.join(' ');
+  }
+
+  // Пока открыто окно, страница под ним не прокручивается — это убирает «подтормаживания»
+  function syncBodyLock(){
+    var open = $('overlay').classList.contains('open') || $('moveOverlay').classList.contains('open');
+    document.body.classList.toggle('modal-open', open);
+  }
+
+  function openModal(data){
+    editingId = data && data.id ? data.id : null;
+    setError($('error'), '');
+    $('modalTitle').textContent = editingId ? 'Редактировать запись' : 'Новая запись';
+    $('deleteBtn').hidden = !editingId;
+    $('moveBtn').hidden = !editingId;
+
+    var d = data || {};
+    $('fDate').value   = d.date     || state.date;
+    $('fPost').value   = d.post     || '1';
+    $('fStart').value  = d.start    || '09:00';
+
+    // Длительность может быть нестандартной (например, 90 минут после переноса):
+    // убираем прежнюю временную опцию и при необходимости добавляем новую.
+    var durSel = $('fDuration');
+    var tempOpts = durSel.querySelectorAll('option[data-temp="1"]');
+    for(var ti = tempOpts.length - 1; ti >= 0; ti--){
+      tempOpts[ti].parentNode.removeChild(tempOpts[ti]);
+    }
+    var dur = (d.duration != null && d.duration !== '') ? +d.duration : 60;
+    if(!isFinite(dur) || dur <= 0 || dur > MAX_DURATION || Math.floor(dur) !== dur) dur = 60;
+    var durOption = null;
+    for(var di = 0; di < durSel.options.length; di++){
+      if(+durSel.options[di].value === dur){ durOption = durSel.options[di]; break; }
+    }
+    if(!durOption){
+      durOption = document.createElement('option');
+      durOption.setAttribute('data-temp', '1');
+      durOption.value = String(dur);
+      durOption.textContent = durationText(dur);
+      durSel.appendChild(durOption);
+    }
+    durSel.value = durOption.value;
+
+    $('fClient').value = d.client   || '';
+    $('fPhone').value  = d.phone    || '';
+    $('fCar').value    = d.car      || '';
+    $('fPlate').value  = d.plate    || '';
+    $('fStatus').value = d.status   || 'planned';
+    $('fPrice').value  = d.price    || '';
+    $('fWork').value   = d.work     || '';
+
+    $('overlay').classList.add('open');
+    syncBodyLock();
+    setTimeout(function(){ $('fClient').focus(); }, 30);
+  }
+
+  function closeMove(){
+    $('moveOverlay').classList.remove('open');
+    syncBodyLock();
+    setError($('mError'), '');
+  }
+
+  function closeModal(){
+    closeMove();
+    $('overlay').classList.remove('open');
+    syncBodyLock();
+    editingId = null;
+  }
+
+  // Сохранение записи. params — переопределение даты/времени при переносе.
+  function saveWith(params, errorEl, okMsg){
+    setError(errorEl, '');
+    var date = (params && params.date) || $('fDate').value;
+    var post = +$('fPost').value;
+    var start = (params && params.start) || $('fStart').value;
+    var duration = (params && params.duration != null) ? +params.duration : +$('fDuration').value;
+    var client = $('fClient').value.trim();
+
+    if(!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)){ setError(errorEl, 'Укажите дату.'); return false; }
+    if(!start){ setError(errorEl, 'Укажите время начала.'); return false; }
+    var s = timeToMin(start);
+    if(isNaN(s)){ setError(errorEl, 'Укажите корректное время начала.'); return false; }
+    if(!client){ setError(errorEl, 'Укажите имя клиента.'); return false; }
+    if(!isFinite(duration) || Math.floor(duration) !== duration || duration <= 0 || duration > MAX_DURATION){
+      setError(errorEl, 'Укажите корректную длительность (целое число минут больше 0 и не больше 840).');
+      return false;
+    }
+    var e = s + duration;
+    if(s < START || e > END){
+      setError(errorEl, 'Рабочее время: с ' + minToTime(START) + ' до ' + minToTime(END) + '. Запись должна полностью в него входить.');
+      return false;
+    }
+    if(conflict(post, date, s, e, editingId)){
+      setError(errorEl, 'На этом посту уже две машины в выбранное время. Выберите другое время или пост.');
+      return false;
+    }
+
+    // Снимок старой записи до изменения — понадобится для следа переноса.
+    var old = editingId ? state.bookings.filter(function(b){ return b.id === editingId; })[0] : null;
+
+    var rec = {
+      id: editingId || uid(),
+      date: date,
+      post: post,
+      start: start,
+      duration: duration,
+      client: client,
+      phone: $('fPhone').value.trim(),
+      car: $('fCar').value.trim(),
+      plate: $('fPlate').value.trim(),
+      status: $('fStatus').value,
+      price: $('fPrice').value.trim(),
+      work: $('fWork').value.trim()
+    };
+
+    if(editingId){
+      var nowIso = new Date().toISOString();
+      var movedTo = { date: date, start: start, end: minToTime(e) };
+
+      // Запись сама занимает новую дату — след на этой дате больше не нужен.
+      state.bookings = state.bookings.filter(function(b){
+        return !(b && b.status === 'moved' && b.originId === editingId && b.date === date);
+      });
+
+      // При переносе на другой день старый день сохраняет след записи.
+      // След не занимает пост и не участвует в сводке и проверке пересечений.
+      if(old && old.date !== date){
+        var oldTrace = null;
+        for(var i = 0; i < state.bookings.length; i++){
+          var cand = state.bookings[i];
+          if(cand && cand.status === 'moved' && cand.originId === editingId && cand.date === old.date){
+            oldTrace = cand;
+            break;
+          }
+        }
+        var snapshot = {
+          post: old.post,
+          start: old.start,
+          duration: old.duration,
+          client: old.client,
+          phone: old.phone || '',
+          car: old.car || '',
+          plate: old.plate || '',
+          price: old.price || '',
+          work: old.work || ''
+        };
+        if(oldTrace){
+          oldTrace.post = snapshot.post;
+          oldTrace.start = snapshot.start;
+          oldTrace.duration = snapshot.duration;
+          oldTrace.client = snapshot.client;
+          oldTrace.phone = snapshot.phone;
+          oldTrace.car = snapshot.car;
+          oldTrace.plate = snapshot.plate;
+          oldTrace.price = snapshot.price;
+          oldTrace.work = snapshot.work;
+          oldTrace.status = 'moved';
+          oldTrace.movedTo = movedTo;
+          oldTrace.movedAt = nowIso;
+        }else{
+          state.bookings.push({
+            id: uid(),
+            originId: editingId,
+            date: old.date,
+            post: snapshot.post,
+            start: snapshot.start,
+            duration: snapshot.duration,
+            client: snapshot.client,
+            phone: snapshot.phone,
+            car: snapshot.car,
+            plate: snapshot.plate,
+            status: 'moved',
+            movedTo: movedTo,
+            movedAt: nowIso,
+            price: snapshot.price,
+            work: snapshot.work
+          });
+        }
+      }
+
+      state.bookings = state.bookings.map(function(b){ return b.id === editingId ? rec : b; });
+
+      // Все следы записи указывают на актуальное новое место (в т.ч. при смене только времени).
+      state.bookings.forEach(function(b){
+        if(b && b.status === 'moved' && b.originId === editingId){
+          b.movedTo = { date: date, start: start, end: minToTime(e) };
+          b.movedAt = nowIso;
+        }
+      });
+    }else{
+      state.bookings.push(rec);
+    }
+    state.date = date;
+    $('datePicker').value = state.date;
+    save();
+    renderAll();
+    toast(okMsg);
+    return true;
+  }
+
+  function submitForm(ev){
+    ev.preventDefault();
+    if(saveWith(null, $('error'), editingId ? 'Запись обновлена' : 'Запись добавлена')) closeModal();
+  }
+
+  // --- Окно переноса ---
+  function updateMoveHint(){
+    var s = timeToMin($('mStart').value);
+    var e = timeToMin($('mEnd').value);
+    var h = $('mDurationHint');
+    if(isNaN(s) || isNaN(e) || e <= s){ h.textContent = 'Время окончания должно быть позже начала'; h.className = 'over'; return; }
+    var d = e - s;
+    h.textContent = 'Длительность: ' + durationText(d) + (d > MAX_DURATION ? ' — больше рабочего дня!' : '');
+    h.className = d > MAX_DURATION ? 'over' : '';
+  }
+
+  function openMoveModal(){
+    if(!editingId) return;
+    setError($('mError'), '');
+    var d = $('fDate').value || state.date;
+    var start = $('fStart').value || '09:00';
+    var endMin = timeToMin(start) + (+$('fDuration').value || 60);
+    if(endMin > END) endMin = END;
+
+    $('mDate').value = shiftDate(d, 1);
+    $('mStart').value = start;
+    $('mEnd').value = minToTime(endMin);
+    $('mInfo').textContent = 'Клиент: ' + ($('fClient').value.trim() || '—') +
+      '  ·  Пост ' + $('fPost').value +
+      '  ·  Было: ' + fmtDateShort(d) + ', ' + start + '–' + minToTime(endMin);
+    updateMoveHint();
+    $('moveOverlay').classList.add('open');
+    syncBodyLock();
+  }
+
+  function moveSubmit(ev){
+    ev.preventDefault();
+    var s = timeToMin($('mStart').value);
+    var e = timeToMin($('mEnd').value);
+    if(!$('mDate').value || isNaN(s) || isNaN(e) || e <= s){
+      setError($('mError'), 'Укажите дату и время: окончание должно быть позже начала.');
+      return;
+    }
+    if(e - s > MAX_DURATION){
+      setError($('mError'), 'Максимальная длительность — весь рабочий день (14 часов).');
+      return;
+    }
+    if(saveWith({ date:$('mDate').value, start:$('mStart').value, duration:e-s }, $('mError'), 'Запись перенесена')){
+      closeModal();
+    }
+  }
+
+  function shiftFormDate(days){
+    if($('fDate').value) $('fDate').value = shiftDate($('fDate').value, days);
+  }
+
+  function deleteCurrent(){
+    if(!editingId) return;
+    if(!confirm('Удалить эту запись?')) return;
+    state.bookings = state.bookings.filter(function(b){ return b.id !== editingId && b.originId !== editingId; });
+    save();
+    renderAll();
+    closeModal();
+    toast('Запись удалена');
+  }
+
+  // --- Клик по пустому месту на таймлайне ---
+  function boardClick(ev){
+    var booking = ev.target.closest('.booking');
+    if(booking){
+      var rec = state.bookings.filter(function(b){ return b.id === booking.getAttribute('data-id'); })[0];
+      if(rec && rec.status === 'moved'){
+        var mt = rec.movedTo;
+        toast(mt
+          ? 'Запись перенесена на ' + fmtDateShort(mt.date) + ', ' + mt.start + (mt.end ? '–' + mt.end : '')
+          : 'Запись перенесена на другой день');
+        return;
+      }
+      if(rec) openModal(rec);
+      return;
+    }
+    var col = ev.target.closest('.post-col');
+    if(!col) return;
+    var rect = col.getBoundingClientRect();
+    var y = ev.clientY - rect.top;
+    var minutes = START + Math.floor(y / (HOUR_H/2)) * 30;
+    if(minutes < START) minutes = START;
+    if(minutes > END - 60) minutes = END - 60;
+    openModal({ date:state.date, post:col.getAttribute('data-post'), start:minToTime(minutes), duration:'60' });
+  }
+
+  // --- Экспорт / импорт ---
+  function exportData(){
+    var data = JSON.stringify({ app:'zapis-na-remont', version:1, exportedAt:new Date().toISOString(), bookings:state.bookings }, null, 2);
+    var blob = new Blob([data], { type:'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'zapis-remont-' + todayISO() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    toast('Файл выгружен');
+  }
+
+  function importData(file){
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var obj = JSON.parse(reader.result);
+        var arr = Array.isArray(obj) ? obj : obj.bookings;
+        if(!Array.isArray(arr)) throw new Error('нет массива записей');
+        var clean = arr.filter(function(b){ return b && b.date && b.start && b.client; }).map(function(b){
+          return {
+            id: b.id || uid(), date:b.date, post:+b.post||1, start:b.start,
+            duration:+b.duration||60, client:String(b.client), phone:b.phone||'',
+            car:b.car||'', plate:b.plate||'', status:STATUS[b.status]?b.status:'planned',
+            price:b.price||'', work:b.work||'',
+            movedTo:b.movedTo||null, movedAt:b.movedAt||'', originId:b.originId||''
+          };
+        });
+        if(!clean.length) throw new Error('нет подходящих записей');
+        if(state.bookings.length && !confirm('Заменить текущие записи ('+state.bookings.length+') загруженными ('+clean.length+')?\n\nОК — заменить, Отмена — добавить к существующим.')){
+          var exist = {};
+          state.bookings.forEach(function(b){ exist[b.id]=1; });
+          clean.forEach(function(b){ if(!exist[b.id]) state.bookings.push(b); });
+          toast('Добавлено записей: ' + clean.length);
+        }else{
+          state.bookings = clean;
+          toast('Загружено записей: ' + clean.length);
+        }
+        cleanupMovedTraces();
+        save();
+        renderAll();
+      }catch(e){
+        toast('Ошибка: файл не похож на экспорт приложения');
+      }
+    };
+    reader.onerror = function(){ toast('Не удалось прочитать файл'); };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  // --- Привязка событий ---
+  // Переход к дате всегда открывает таймлайн выбранного дня
+  function goToDate(d){
+    if(!d) return;
+    state.date = d;
+    state.view = 'day';
+    $('datePicker').value = d;
+    renderAll();
+  }
+  $('prevDay').addEventListener('click', function(){ goToDate(shiftDate(state.date,-1)); });
+  $('nextDay').addEventListener('click', function(){ goToDate(shiftDate(state.date, 1)); });
+  $('todayBtn').addEventListener('click', function(){ goToDate(todayISO()); });
+  $('datePicker').addEventListener('change', function(){ goToDate(this.value); });
+
+  $('viewAllBtn').addEventListener('click', function(){ state.view='all'; renderAll(); });
+  $('viewDayBtn').addEventListener('click', function(){ state.view='day'; renderAll(); });
+  $('addBtn').addEventListener('click', function(){ openModal(); });
+  $('closeBtn').addEventListener('click', closeModal);
+  $('cancelBtn').addEventListener('click', closeModal);
+  $('deleteBtn').addEventListener('click', deleteCurrent);
+  $('moveBtn').addEventListener('click', openMoveModal);
+  $('fNextDayBtn').addEventListener('click', function(){ shiftFormDate(1); });
+  // «Весь день» удобно начинать с открытия, без ручной правки времени
+  $('fDuration').addEventListener('change', function(){
+    if(+this.value === 840) $('fStart').value = minToTime(START);
+  });
+  $('mNextDayBtn').addEventListener('click', function(){
+    if($('mDate').value) $('mDate').value = shiftDate($('mDate').value, 1);
+  });
+  // Пересчёт подсказки не чаще одного раза за кадр: колёсико времени не тормозит
+  var hintQueued = false;
+  function queueMoveHint(){
+    if(hintQueued) return;
+    hintQueued = true;
+    var raf = window.requestAnimationFrame || function(fn){ return setTimeout(fn, 0); };
+    raf(function(){ hintQueued = false; updateMoveHint(); });
+  }
+  $('mStart').addEventListener('input', queueMoveHint);
+  $('mEnd').addEventListener('input', queueMoveHint);
+  $('mCloseBtn').addEventListener('click', closeMove);
+  $('mCancelBtn').addEventListener('click', closeMove);
+  $('moveForm').addEventListener('submit', moveSubmit);
+  $('form').addEventListener('submit', submitForm);
+  $('board').addEventListener('click', boardClick);
+
+  // Подсветить нужную строку в общей таблице
+  function flashRow(id){
+    var target = document.getElementById('row-' + id);
+    if(!target) return;
+    target.scrollIntoView({behavior:'smooth', block:'center'});
+    target.classList.remove('flash');
+    void target.offsetWidth; // перезапуск анимации
+    target.classList.add('flash');
+    setTimeout(function(){ target.classList.remove('flash'); }, 1900);
+  }
+
+  $('upcoming').addEventListener('click', function(ev){
+    var row = ev.target.closest('.up-mini[data-date]');
+    if(row){
+      state.date = row.getAttribute('data-date');
+      $('datePicker').value = state.date;
+      state.view = 'all'; // общая таблица остаётся на виду
+      renderAll();
+      flashRow(row.getAttribute('data-id'));
+    }
+  });
+
+  // Клик по строке общей таблицы — редактирование записи
+  $('allBody').addEventListener('click', function(ev){
+    var tr = ev.target.closest('tr[data-id]');
+    if(!tr) return;
+    var rec = state.bookings.filter(function(b){ return b.id === tr.getAttribute('data-id'); })[0];
+    if(!rec) return;
+    if(rec.status === 'moved'){
+      var mt = rec.movedTo;
+      toast(mt
+        ? 'Запись перенесена на ' + fmtDateShort(mt.date) + ', ' + mt.start + (mt.end ? '–' + mt.end : '')
+        : 'Запись перенесена на другой день');
+      return;
+    }
+    state.date = rec.date;
+    $('datePicker').value = state.date;
+    openModal(rec);
+  });
+
+  $('overlay').addEventListener('mousedown', function(ev){ if(ev.target === this) closeModal(); });
+  $('moveOverlay').addEventListener('mousedown', function(ev){ if(ev.target === this) closeMove(); });
+  document.addEventListener('keydown', function(ev){
+    if(ev.key !== 'Escape') return;
+    if($('moveOverlay').classList.contains('open')) closeMove();
+    else if($('overlay').classList.contains('open')) closeModal();
+  });
+
+  $('exportBtn').addEventListener('click', exportData);
+  $('importBtn').addEventListener('click', function(){ $('fileInput').click(); });
+  $('fileInput').addEventListener('change', function(){ if(this.files[0]){ importData(this.files[0]); this.value=''; } });
+  $('printBtn').addEventListener('click', function(){ window.print(); });
+  $('clearBtn').addEventListener('click', function(){
+    if(!state.bookings.length){ toast('Уже пусто'); return; }
+    if(confirm('Удалить ВСЕ записи? Это действие нельзя отменить.\n\nСовет: сначала сделайте экспорт в файл.')){
+      state.bookings = [];
+      save();
+      renderAll();
+      toast('Все записи удалены');
+    }
+  });
+
+  // --- Запуск ---
+  // Лаунчер добавляет ?app=1. Если открыли html напрямую — предупреждаем про хранение данных.
+  if(location.search.indexOf('app=1') < 0){
+    $('launchNotice').hidden = false;
+    $('dataNote').innerHTML = 'Данные хранятся в браузере. Для переноса на другой ПК используйте «Экспорт в файл». Запускайте <b>«Запись на ремонт.exe»</b>, чтобы данные лежали в папке приложения.';
+  }
+  load();
+  $('datePicker').value = state.date;
+  renderAll();
+  // Обновляем линию времени раз в минуту, но не во время работы с окнами
+  setInterval(function(){
+    if($('overlay').classList.contains('open') || $('moveOverlay').classList.contains('open')) return;
+    renderBoard();
+  }, 60000);
+})();
+</script>
+</body>
+</html>
