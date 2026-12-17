@@ -716,6 +716,18 @@ button{cursor:pointer}
     });
   }
 
+  // Проверяет, что строка — реальная календарная дата вида YYYY-MM-DD
+  // (отклоняет 2026-02-31, 2026-13-01 и т.п.).
+  function isValidISODate(s){
+    if(typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    var p = s.split('-');
+    var y = +p[0], mo = +p[1], d = +p[2];
+    var dt = new Date(0);
+    dt.setHours(0, 0, 0, 0);
+    dt.setFullYear(y, mo - 1, d);
+    return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d;
+  }
+
   function fmtDateLong(s){
     return new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(parseISO(s));
   }
@@ -867,7 +879,7 @@ button{cursor:pointer}
         var cls = 'booking' + (moved ? ' moved' : '') +
                   (height < 45 ? ' short' : '') + (height < 34 ? ' tiny' : '') +
                   (lanes.count > 1 ? ' narrow' : '');
-        var timeText = b.start + '–' + minToTime(e);
+        var timeText = esc(b.start) + '–' + esc(minToTime(e));
         var style = 'top:'+top+'px;height:'+height+'px;' +
                     'background:'+st.bg+';border-color:'+st.color;
         // Пересекающиеся записи делим по ширине колонки, чтобы обе были видны
@@ -881,7 +893,7 @@ button{cursor:pointer}
             ? '→ ' + esc(fmtDateShort(b.movedTo.date)) + ', ' +
               esc(b.movedTo.start) + (b.movedTo.end ? '–' + esc(b.movedTo.end) : '')
             : '→ перенесено';
-          return '<div class="'+cls+'" data-id="'+b.id+'" style="'+style+'">' +
+          return '<div class="'+cls+'" data-id="'+esc(b.id)+'" style="'+style+'">' +
                  '<span class="b-tag" style="color:'+st.color+'">'+st.label+'</span>' +
                  '<div class="b-time">'+timeText+'</div>' +
                  '<div class="b-client">'+esc(b.client)+'</div>' +
@@ -889,7 +901,7 @@ button{cursor:pointer}
         }
         var work = b.work ? '<div class="b-work">'+esc(b.work)+'</div>' : '';
         var car = b.car ? '<div class="b-car">'+esc(b.car)+(b.plate?' · '+esc(b.plate):'')+'</div>' : '';
-        return '<div class="'+cls+'" data-id="'+b.id+'" style="'+style+'">' +
+        return '<div class="'+cls+'" data-id="'+esc(b.id)+'" style="'+style+'">' +
                '<span class="b-tag" style="color:'+st.color+'">'+st.label+'</span>' +
                '<div class="b-time">'+timeText+'</div>' +
                '<div class="b-client">'+esc(b.client)+'</div>' + car + work +
@@ -936,10 +948,10 @@ button{cursor:pointer}
       var car = b.car
         ? '<div class="um-car">'+esc(b.car)+(b.plate?' · '+esc(b.plate):'')+'</div>'
         : '';
-      return '<div class="up-mini" data-date="'+b.date+'" data-id="'+b.id+'" style="border-left-color:'+st.color+'">' +
-        '<div class="um-top"><span class="mini-post '+pr+'">'+b.post+'</span>' +
-          '<span class="um-date">'+fmtDateShort(b.date)+'</span>' +
-          '<span class="um-time">'+b.start+'</span></div>' +
+      return '<div class="up-mini" data-date="'+esc(b.date)+'" data-id="'+esc(b.id)+'" style="border-left-color:'+st.color+'">' +
+        '<div class="um-top"><span class="mini-post '+pr+'">'+esc(b.post)+'</span>' +
+          '<span class="um-date">'+esc(fmtDateShort(b.date))+'</span>' +
+          '<span class="um-time">'+esc(b.start)+'</span></div>' +
         '<div class="um-client">'+esc(b.client)+'</div>' + car +
         '</div>';
     }).join('');
@@ -973,10 +985,10 @@ button{cursor:pointer}
       var phone = b.phone ? '<div class="at-sub">'+esc(b.phone)+'</div>' : '';
       var work = b.work ? esc(b.work) : '';
       var price = b.price ? esc(b.price) + ' ₽' : '—';
-      return '<tr id="row-'+b.id+'" data-id="'+b.id+'">' +
+      return '<tr id="row-'+esc(b.id)+'" data-id="'+esc(b.id)+'">' +
         '<td class="at-date">'+esc(fmtDateShort(b.date))+'</td>' +
-        '<td><span class="mini-post post-'+(+b.post)+'">'+(+b.post)+'</span></td>' +
-        '<td class="at-time">'+esc(b.start)+'–'+end+'</td>' +
+        '<td><span class="mini-post post-'+(+b.post)+'">'+esc(b.post)+'</span></td>' +
+        '<td class="at-time">'+esc(b.start)+'–'+esc(end)+'</td>' +
         '<td><div class="at-client">'+esc(b.client)+'</div>'+phone+'</td>' +
         '<td>'+(car || '—')+'</td>' +
         '<td><div class="at-work" title="'+work+'">'+(work || '—')+'</div></td>' +
@@ -1095,7 +1107,8 @@ button{cursor:pointer}
     var duration = (params && params.duration != null) ? +params.duration : +$('fDuration').value;
     var client = $('fClient').value.trim();
 
-    if(!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)){ setError(errorEl, 'Укажите дату.'); return false; }
+    if(!date){ setError(errorEl, 'Укажите дату.'); return false; }
+    if(!isValidISODate(date)){ setError(errorEl, 'Укажите корректную дату.'); return false; }
     if(!start){ setError(errorEl, 'Укажите время начала.'); return false; }
     var s = timeToMin(start);
     if(isNaN(s)){ setError(errorEl, 'Укажите корректное время начала.'); return false; }
@@ -1256,7 +1269,11 @@ button{cursor:pointer}
     ev.preventDefault();
     var s = timeToMin($('mStart').value);
     var e = timeToMin($('mEnd').value);
-    if(!$('mDate').value || isNaN(s) || isNaN(e) || e <= s){
+    if(!isValidISODate($('mDate').value)){
+      setError($('mError'), 'Укажите корректную дату.');
+      return;
+    }
+    if(isNaN(s) || isNaN(e) || e <= s){
       setError($('mError'), 'Укажите дату и время: окончание должно быть позже начала.');
       return;
     }
