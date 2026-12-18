@@ -238,6 +238,10 @@ button{cursor:pointer}
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 
+/* Отменённая запись: приглушённая, но кликабельная */
+.booking.canceled{opacity:.55}
+.booking.canceled:hover{opacity:.75}
+
 /* Текущее время */
 .now-line{
   position:absolute;left:var(--time-w);right:0;height:2px;
@@ -732,6 +736,16 @@ button{cursor:pointer}
     return new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short'}).format(parseISO(s));
   }
 
+  // Цена для показа: пустая/нечисловая — пустая строка, иначе «12 000 ₽», «0 ₽».
+  function fmtPrice(v){
+    if(v == null) return '';
+    var s = String(v).trim().replace(',', '.');
+    if(s === '') return '';
+    var n = Number(s);
+    if(!isFinite(n)) return '';
+    return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(n) + ' ₽';
+  }
+
   function uid(){
     return 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
   }
@@ -825,17 +839,17 @@ button{cursor:pointer}
   // --- Отрисовка сводки ---
   function renderStats(){
     // В режиме «Все записи» считаем всё, в режиме дня — только выбранную дату.
-    // Следы перенесённых записей за записи не считаем.
+    // Следы переноса и отменённые записи в статистику не входят: всего = сумма по постам.
     var all = state.view === 'all';
     var pool = state.bookings.filter(function(b){
-      return b.status !== 'moved' && (all || b.date === state.date);
+      return b.status !== 'moved' && b.status !== 'canceled' && (all || b.date === state.date);
     });
     var cards = [
       { label: all ? 'Всего записей' : 'Записей на день', value:pool.length, ic:'▦', bg:'#eff6ff', fg:'#2563eb' },
       { label:'В работе', value:pool.filter(function(b){return b.status==='active';}).length, ic:'▶', bg:'#fffbeb', fg:'#d97706' },
-      { label:'Пост 1', value:pool.filter(function(b){return +b.post===1 && b.status!=='canceled';}).length, ic:'1', bg:'#dbeafe', fg:'#1d4ed8' },
-      { label:'Пост 2', value:pool.filter(function(b){return +b.post===2 && b.status!=='canceled';}).length, ic:'2', bg:'#ede9fe', fg:'#6d28d9' },
-      { label:'Пост 3', value:pool.filter(function(b){return +b.post===3 && b.status!=='canceled';}).length, ic:'3', bg:'#cffafe', fg:'#0e7490' }
+      { label:'Пост 1', value:pool.filter(function(b){return +b.post===1;}).length, ic:'1', bg:'#dbeafe', fg:'#1d4ed8' },
+      { label:'Пост 2', value:pool.filter(function(b){return +b.post===2;}).length, ic:'2', bg:'#ede9fe', fg:'#6d28d9' },
+      { label:'Пост 3', value:pool.filter(function(b){return +b.post===3;}).length, ic:'3', bg:'#cffafe', fg:'#0e7490' }
     ];
     $('stats').innerHTML = cards.map(function(c){
       return '<div class="stat">' +
@@ -859,7 +873,12 @@ button{cursor:pointer}
     Array.prototype.forEach.call(document.querySelectorAll('.post-col'), function(col){
       var post = +col.getAttribute('data-post');
       var items = state.bookings.filter(function(b){ return b.date === state.date && +b.post === post; });
-      var lanes = assignLanes(items);
+      // Занимающие и незанимающие записи раскладываются по дорожкам отдельно:
+      // отменённые и следы переноса не сужают реальные плашки и не накладываются друг на друга.
+      var occupying = items.filter(function(b){ return b.status !== 'canceled' && b.status !== 'moved'; });
+      var passive = items.filter(function(b){ return b.status === 'canceled' || b.status === 'moved'; });
+      var occLanes = assignLanes(occupying);
+      var passiveLanes = assignLanes(passive);
       var html = items.map(function(b){
         var s = timeToMin(b.start);
         var e = s + (+b.duration);
@@ -868,17 +887,19 @@ button{cursor:pointer}
         var height = Math.max((+b.duration) / 60 * HOUR_H - 3, 22);
         var st = STATUS[b.status] || STATUS.planned;
         var moved = b.status === 'moved';
+        var canceled = b.status === 'canceled';
         if(moved){
           // Компактный след на старом дне, но не выходит за нижнюю границу доски
           height = Math.min(62, Math.max(boardH - top, 0));
         }
-        var cls = 'booking' + (moved ? ' moved' : '') +
+        var lanes = (canceled || moved) ? passiveLanes : occLanes;
+        var cls = 'booking' + (moved ? ' moved' : '') + (canceled ? ' canceled' : '') +
                   (height < 45 ? ' short' : '') + (height < 34 ? ' tiny' : '') +
                   (lanes.count > 1 ? ' narrow' : '');
         var timeText = esc(b.start) + '–' + esc(minToTime(e));
         var style = 'top:'+top+'px;height:'+height+'px;' +
                     'background:'+st.bg+';border-color:'+st.color;
-        // Пересекающиеся записи делим по ширине колонки, чтобы обе были видны
+        // Пересекающиеся записи своей группы делим по ширине колонки, чтобы обе были видны
         if(lanes.count > 1){
           var pct = 100 / lanes.count;
           style += ';left:calc(' + (lanes.map[b.id] * pct) + '% + 6px)' +
@@ -897,11 +918,12 @@ button{cursor:pointer}
         }
         var work = b.work ? '<div class="b-work">'+esc(b.work)+'</div>' : '';
         var car = b.car ? '<div class="b-car">'+esc(b.car)+(b.plate?' · '+esc(b.plate):'')+'</div>' : '';
+        var priceText = fmtPrice(b.price);
         return '<div class="'+cls+'" data-id="'+esc(b.id)+'" style="'+style+'">' +
                '<span class="b-tag" style="color:'+st.color+'">'+st.label+'</span>' +
                '<div class="b-time">'+timeText+'</div>' +
                '<div class="b-client">'+esc(b.client)+'</div>' + car + work +
-               (b.price ? '<div class="b-work">'+esc(b.price)+' ₽</div>' : '') +
+               (priceText ? '<div class="b-work">'+esc(priceText)+'</div>' : '') +
                '</div>';
       }).join('');
       col.innerHTML = html;
@@ -980,7 +1002,7 @@ button{cursor:pointer}
       var car = [b.car, b.plate].filter(function(x){ return x; }).map(esc).join(' · ');
       var phone = b.phone ? '<div class="at-sub">'+esc(b.phone)+'</div>' : '';
       var work = b.work ? esc(b.work) : '';
-      var price = b.price ? esc(b.price) + ' ₽' : '—';
+      var price = fmtPrice(b.price) || '—';
       return '<tr id="row-'+esc(b.id)+'" data-id="'+esc(b.id)+'">' +
         '<td class="at-date">'+esc(fmtDateShort(b.date))+'</td>' +
         '<td><span class="mini-post post-'+(+b.post)+'">'+esc(b.post)+'</span></td>' +
@@ -1073,7 +1095,8 @@ button{cursor:pointer}
     $('fCar').value    = d.car      || '';
     $('fPlate').value  = d.plate    || '';
     $('fStatus').value = d.status   || 'planned';
-    $('fPrice').value  = d.price    || '';
+    // Цену 0 нельзя терять: пустое значение — пустая строка, 0 сохраняется как «0».
+    $('fPrice').value  = (d.price != null && d.price !== '') ? String(d.price) : '';
     $('fWork').value   = d.work     || '';
 
     $('overlay').classList.add('open');
@@ -1109,6 +1132,17 @@ button{cursor:pointer}
     var s = timeToMin(start);
     if(isNaN(s)){ setError(errorEl, 'Укажите корректное время начала.'); return false; }
     if(!client){ setError(errorEl, 'Укажите имя клиента.'); return false; }
+    // Стоимость: пусто — допустимо; иначе конечное число не меньше 0.
+    var priceRaw = $('fPrice').value.trim();
+    var price = '';
+    if(priceRaw !== ''){
+      var priceNum = Number(priceRaw.replace(',', '.'));
+      if(!isFinite(priceNum) || priceNum < 0){
+        setError(errorEl, 'Укажите корректную стоимость (число не меньше 0).');
+        return false;
+      }
+      price = String(Math.round(priceNum * 100) / 100);
+    }
     if(!isFinite(duration) || Math.floor(duration) !== duration || duration <= 0 || duration > MAX_DURATION){
       setError(errorEl, 'Укажите корректную длительность (целое число минут больше 0 и не больше 840).');
       return false;
@@ -1137,7 +1171,7 @@ button{cursor:pointer}
       car: $('fCar').value.trim(),
       plate: $('fPlate').value.trim(),
       status: $('fStatus').value,
-      price: $('fPrice').value.trim(),
+      price: price,
       work: $('fWork').value.trim()
     };
 
@@ -1376,7 +1410,12 @@ button{cursor:pointer}
   // --- Привязка событий ---
   // Переход к дате всегда открывает таймлайн выбранного дня
   function goToDate(d){
-    if(!d) return;
+    // Пустое или невалидное значение (например, пользователь очистил поле даты)
+    // не ломает состояние: возвращаем в поле текущую выбранную дату.
+    if(!d || !isValidISODate(d)){
+      $('datePicker').value = state.date;
+      return;
+    }
     state.date = d;
     state.view = 'day';
     $('datePicker').value = d;
