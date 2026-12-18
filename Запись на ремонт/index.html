@@ -729,11 +729,17 @@ button{cursor:pointer}
   }
 
   function fmtDateLong(s){
-    return new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(parseISO(s));
+    try{
+      if(!isValidISODate(s)) return String(s == null ? '' : s);
+      return new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(parseISO(s));
+    }catch(e){ return String(s == null ? '' : s); }
   }
 
   function fmtDateShort(s){
-    return new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short'}).format(parseISO(s));
+    try{
+      if(!isValidISODate(s)) return String(s == null ? '' : s);
+      return new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short'}).format(parseISO(s));
+    }catch(e){ return String(s == null ? '' : s); }
   }
 
   // Цена для показа: пустая/нечисловая — пустая строка, иначе «12 000 ₽», «0 ₽».
@@ -782,18 +788,152 @@ button{cursor:pointer}
     return state.bookings.length !== before;
   }
 
-  function load(){
-    var parsed = false;
-    try{
-      var raw = localStorage.getItem(KEY);
-      state.bookings = raw ? JSON.parse(raw) : [];
-      if(!Array.isArray(state.bookings)) state.bookings = [];
-      parsed = true;
-    }catch(e){
-      state.bookings = [];
-      toast('Не удалось прочитать сохранённые данные');
+  // Строка, обрезанная до max символов (null/undefined → '').
+  function cleanStr(v, max){
+    return String(v == null ? '' : v).trim().slice(0, max);
+  }
+
+  // id из импорта/хранилища: только латиница, цифры, _ и -, 1..64 символа.
+  function isSafeId(s){
+    return typeof s === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(s);
+  }
+
+  // Приводит запись из localStorage/импорта к безопасному виду.
+  // Возвращает null, если запись некорректна и должна быть отброшена.
+  function normalizeBooking(raw){
+    if(!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+
+    var date = typeof raw.date === 'string' ? raw.date.trim() : '';
+    if(!isValidISODate(date)) return null;
+
+    var start = typeof raw.start === 'string' ? raw.start.trim() : '';
+    var startMin = timeToMin(start);
+    if(!/^\d{2}:\d{2}$/.test(start) || isNaN(startMin)) return null;
+    if(startMin < START || startMin >= END) return null;
+
+    var client = cleanStr(raw.client, 60);
+    if(!client) return null;
+
+    var post = Number(raw.post);
+    if(!isFinite(post) || Math.floor(post) !== post || post < 1 || post > 3) post = 1;
+
+    var duration = Number(raw.duration);
+    if(!isFinite(duration) || duration <= 0) duration = 60;
+    duration = Math.floor(duration);
+    var maxDuration = Math.min(MAX_DURATION, END - startMin);
+    if(duration > maxDuration) duration = maxDuration;
+    if(duration < 1) duration = 1;
+
+    var price = '';
+    if(raw.price != null && String(raw.price).trim() !== ''){
+      var priceNum = Number(String(raw.price).trim().replace(',', '.'));
+      if(isFinite(priceNum) && priceNum >= 0) price = String(Math.round(priceNum * 100) / 100);
     }
-    if(cleanupMovedTraces() && parsed) save();
+
+    var rec = {
+      id: isSafeId(raw.id) ? raw.id : uid(),
+      date: date,
+      post: post,
+      start: start,
+      duration: duration,
+      client: client,
+      phone: cleanStr(raw.phone, 30),
+      car: cleanStr(raw.car, 60),
+      plate: cleanStr(raw.plate, 20),
+      status: 'planned',
+      price: price,
+      work: cleanStr(raw.work, 400)
+    };
+
+    if(raw.status === 'moved'){
+      var originId = isSafeId(raw.originId) ? raw.originId : '';
+      if(!originId) return rec; // без ссылки на живую запись след не имеет смысла
+      var movedTo = null;
+      var mt = raw.movedTo;
+      if(mt && typeof mt === 'object' && !Array.isArray(mt)){
+        var mtDate = typeof mt.date === 'string' ? mt.date.trim() : '';
+        var mtStart = typeof mt.start === 'string' ? mt.start.trim() : '';
+        var mtEnd = typeof mt.end === 'string' ? mt.end.trim() : '';
+        if(isValidISODate(mtDate) && /^\d{2}:\d{2}$/.test(mtStart) && !isNaN(timeToMin(mtStart)) &&
+           /^\d{2}:\d{2}$/.test(mtEnd) && !isNaN(timeToMin(mtEnd))){
+          movedTo = { date: mtDate, start: mtStart, end: mtEnd };
+        }
+      }
+      rec.status = 'moved';
+      rec.originId = originId;
+      rec.movedTo = movedTo;
+      rec.movedAt = typeof raw.movedAt === 'string' ? raw.movedAt.trim().slice(0, 64) : '';
+      return rec;
+    }
+
+    if(typeof raw.status === 'string' && Object.prototype.hasOwnProperty.call(STATUS, raw.status)){
+      rec.status = raw.status;
+    }
+    return rec;
+  }
+
+  // Нормализует массив записей, гарантируя уникальность id.
+  // reservedIds — объект {id:true} уже занятых id (например, при добавлении к текущим).
+  function normalizeBookings(rawList, reservedIds){
+    var list = [];
+    var skipped = 0;
+    var used = {};
+    var renamed = {};
+    var keptLive = {};
+    if(reservedIds){
+      Object.keys(reservedIds).forEach(function(k){ used[k] = true; });
+    }
+    (Array.isArray(rawList) ? rawList : []).forEach(function(raw){
+      var rec = normalizeBooking(raw);
+      if(!rec){ skipped++; return; }
+      var oldId = rec.id;
+      if(used[rec.id]){
+        var newId = uid();
+        while(used[newId]) newId = uid();
+        rec.id = newId;
+        if(rec.status !== 'moved' && !keptLive[oldId]) renamed[oldId] = newId;
+      }
+      used[rec.id] = true;
+      if(rec.status !== 'moved') keptLive[rec.id] = true;
+      list.push(rec);
+    });
+    // Следы, ссылавшиеся на переименованные записи этого же набора, обновляем.
+    if(Object.keys(renamed).length){
+      list.forEach(function(rec){
+        if(rec.status === 'moved' && rec.originId && renamed[rec.originId]) rec.originId = renamed[rec.originId];
+      });
+    }
+    return { list: list, skipped: skipped };
+  }
+
+  function load(){
+    var raw = null;
+    try{ raw = localStorage.getItem(KEY); }catch(e){ raw = null; }
+    if(raw == null || raw === ''){
+      state.bookings = [];
+      return;
+    }
+    var parsed;
+    try{
+      parsed = JSON.parse(raw);
+      if(!Array.isArray(parsed)) throw new Error('not array');
+    }catch(e){
+      // Повреждённые данные не теряем: копируем исходную строку в резервный ключ.
+      try{ localStorage.setItem(KEY + '-corrupt-' + Date.now(), raw); }catch(e2){}
+      state.bookings = [];
+      toast('Не удалось прочитать сохранённые данные. Резервная копия сохранена.');
+      save();
+      return;
+    }
+    var normalized = normalizeBookings(parsed, null);
+    state.bookings = normalized.list;
+    var tracesChanged = cleanupMovedTraces();
+    if(normalized.skipped > 0){
+      toast('Пропущено некорректных записей: ' + normalized.skipped);
+    }
+    if(normalized.skipped > 0 || tracesChanged || JSON.stringify(state.bookings) !== JSON.stringify(parsed)){
+      save();
+    }
   }
 
   function save(){
@@ -1011,7 +1151,7 @@ button{cursor:pointer}
         '<td>'+(car || '—')+'</td>' +
         '<td><div class="at-work" title="'+work+'">'+(work || '—')+'</div></td>' +
         '<td>'+statusHtml+'</td>' +
-        '<td class="at-time">'+price+'</td>' +
+        '<td class="at-time">'+esc(price)+'</td>' +
         '</tr>';
     }).join('');
   }
@@ -1124,7 +1264,7 @@ button{cursor:pointer}
     var post = +$('fPost').value;
     var start = (params && params.start) || $('fStart').value;
     var duration = (params && params.duration != null) ? +params.duration : +$('fDuration').value;
-    var client = $('fClient').value.trim();
+    var client = cleanStr($('fClient').value, 60);
 
     if(!date){ setError(errorEl, 'Укажите дату.'); return false; }
     if(!isValidISODate(date)){ setError(errorEl, 'Укажите корректную дату.'); return false; }
@@ -1167,12 +1307,12 @@ button{cursor:pointer}
       start: start,
       duration: duration,
       client: client,
-      phone: $('fPhone').value.trim(),
-      car: $('fCar').value.trim(),
-      plate: $('fPlate').value.trim(),
+      phone: cleanStr($('fPhone').value, 30),
+      car: cleanStr($('fCar').value, 60),
+      plate: cleanStr($('fPlate').value, 20),
       status: $('fStatus').value,
       price: price,
-      work: $('fWork').value.trim()
+      work: cleanStr($('fWork').value, 400)
     };
 
     if(editingId){
@@ -1373,35 +1513,43 @@ button{cursor:pointer}
   function importData(file){
     var reader = new FileReader();
     reader.onload = function(){
+      var obj;
       try{
-        var obj = JSON.parse(reader.result);
-        var arr = Array.isArray(obj) ? obj : obj.bookings;
-        if(!Array.isArray(arr)) throw new Error('нет массива записей');
-        var clean = arr.filter(function(b){ return b && b.date && b.start && b.client; }).map(function(b){
-          return {
-            id: b.id || uid(), date:b.date, post:+b.post||1, start:b.start,
-            duration:+b.duration||60, client:String(b.client), phone:b.phone||'',
-            car:b.car||'', plate:b.plate||'', status:STATUS[b.status]?b.status:'planned',
-            price:b.price||'', work:b.work||'',
-            movedTo:b.movedTo||null, movedAt:b.movedAt||'', originId:b.originId||''
-          };
-        });
-        if(!clean.length) throw new Error('нет подходящих записей');
-        if(state.bookings.length && !confirm('Заменить текущие записи ('+state.bookings.length+') загруженными ('+clean.length+')?\n\nОК — заменить, Отмена — добавить к существующим.')){
-          var exist = {};
-          state.bookings.forEach(function(b){ exist[b.id]=1; });
-          clean.forEach(function(b){ if(!exist[b.id]) state.bookings.push(b); });
-          toast('Добавлено записей: ' + clean.length);
-        }else{
-          state.bookings = clean;
-          toast('Загружено записей: ' + clean.length);
-        }
-        cleanupMovedTraces();
-        save();
-        renderAll();
+        obj = JSON.parse(reader.result);
       }catch(e){
-        toast('Ошибка: файл не похож на экспорт приложения');
+        toast('Ошибка: файл не является корректным JSON');
+        return;
       }
+      var arr = Array.isArray(obj) ? obj : (obj && Array.isArray(obj.bookings) ? obj.bookings : null);
+      if(!arr){
+        toast('Ошибка: в файле нет массива записей');
+        return;
+      }
+      var norm = normalizeBookings(arr, null);
+      if(!norm.list.length){
+        toast('Ошибка: в файле нет ни одной корректной записи');
+        return;
+      }
+      var clean = norm.list;
+      var skipped = norm.skipped;
+      var hadBookings = state.bookings.length > 0;
+      var replace = true;
+      if(hadBookings){
+        replace = confirm('Заменить текущие записи (' + state.bookings.length + ') загруженными (' + clean.length + ')?\n\nОК — заменить полностью. Отмена — добавить к текущим.');
+      }
+      if(replace){
+        state.bookings = clean;
+      }else{
+        var existing = {};
+        state.bookings.forEach(function(b){ if(b && b.id) existing[b.id] = true; });
+        state.bookings = state.bookings.concat(normalizeBookings(clean, existing).list);
+      }
+      cleanupMovedTraces();
+      save();
+      renderAll();
+      var msg = (replace ? 'Загружено записей: ' : 'Добавлено записей: ') + clean.length;
+      if(skipped > 0) msg += '. Пропущено некорректных: ' + skipped;
+      toast(msg);
     };
     reader.onerror = function(){ toast('Не удалось прочитать файл'); };
     reader.readAsText(file, 'utf-8');
