@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Cpath d='M14 38l4-10a6 6 0 0 1 5-4h18a6 6 0 0 1 5 4l4 10' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3Crect x='12' y='36' width='40' height='12' rx='4' fill='%23fff'/%3E%3Ccircle cx='21' cy='48' r='4' fill='%230f172a'/%3E%3Ccircle cx='43' cy='48' r='4' fill='%230f172a'/%3E%3C/svg%3E">
 <title>Запись на ремонт — 3 поста</title>
 <style>
 /* ==========================================================================
@@ -40,6 +41,8 @@ body{
 }
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
+:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.topbar :focus-visible{outline-color:#fff}
 
 /* ---------- Каркас ---------- */
 .app{max-width:1400px;margin:0 auto;padding:22px 26px 60px}
@@ -322,7 +325,9 @@ button{cursor:pointer}
 .link-btn{
   background:var(--surface);border:1px solid var(--line);border-radius:8px;
   padding:7px 11px;color:var(--muted);font-size:12.5px;
+  transition:background .15s,color .15s,border-color .15s;
 }
+.link-btn:active{transform:translateY(1px)}
 .link-btn:hover{color:var(--primary);border-color:#bfdbfe;background:#f8fbff}
 .link-btn.danger:hover{color:var(--danger);border-color:#fecaca;background:#fff7f7}
 
@@ -406,12 +411,15 @@ button{cursor:pointer}
 
 /* ---------- Печать ---------- */
 @media print{
-  body{background:#fff}
-  .topbar,.footer,.board-title .legend,.board-title .view-tabs,.add-btn,.now-line,.side-card,.filter-bar{display:none!important}
+  body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .topbar,.footer,.board-title .legend,.board-title .view-tabs,.add-btn,.now-line,.side-card,.filter-bar,.overlay,.toast{display:none!important}
   .app{padding:0;max-width:none}
   .work-area{display:block}
   .board-card,.stat{box-shadow:none}
   .board-scroll{overflow:visible}
+  .stat,.booking,.at-status,.mini-post,.b-tag,.up-mini{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .all-table th{position:static}
+  .all-table tbody tr{cursor:default}
 }
 
 /* ---------- Узкие экраны ---------- */
@@ -430,6 +438,12 @@ button{cursor:pointer}
 @media(max-width:560px){
   .grid-form{grid-template-columns:1fr}
   .datenav{order:3;width:100%;justify-content:center}
+}
+
+/* Отключаем анимации и сдвиги при prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .booking:hover,.nav-btn:active,.link-btn:active{transform:none}
 }
 </style>
 </head>
@@ -676,7 +690,7 @@ button{cursor:pointer}
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 /* ==========================================================================
@@ -1503,6 +1517,7 @@ button{cursor:pointer}
     updateMoveHint();
     $('moveOverlay').classList.add('open');
     syncBodyLock();
+    setTimeout(function(){ $('mDate').focus(); }, 30);
   }
 
   function moveSubmit(ev){
