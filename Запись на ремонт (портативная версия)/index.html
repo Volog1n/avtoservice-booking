@@ -134,7 +134,6 @@ body{
   line-height:1.5;
   -webkit-font-smoothing:antialiased;
   -moz-osx-font-smoothing:grayscale;
-  text-rendering:optimizeLegibility;
 }
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -379,6 +378,7 @@ body.col-resizing .booking{pointer-events:none}
 
 /* Плашка записи */
 .booking{
+  contain:layout style;
   position:absolute;left:6px;right:6px;border-radius:0;
   padding:6px 8px;overflow:hidden;cursor:pointer;z-index:2;
   border:1px solid var(--line);border-left-width:3px;
@@ -1008,17 +1008,21 @@ body.resizing .booking{transition:none}
     return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d;
   }
 
+  var fmtDateLongFmt = null, fmtDateShortFmt = null, fmtPriceFmt = null;
+
   function fmtDateLong(s){
     try{
       if(!isValidISODate(s)) return String(s == null ? '' : s);
-      return new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(parseISO(s));
+      if(!fmtDateLongFmt) fmtDateLongFmt = new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+      return fmtDateLongFmt.format(parseISO(s));
     }catch(e){ return String(s == null ? '' : s); }
   }
 
   function fmtDateShort(s){
     try{
       if(!isValidISODate(s)) return String(s == null ? '' : s);
-      return new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short'}).format(parseISO(s));
+      if(!fmtDateShortFmt) fmtDateShortFmt = new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short'});
+      return fmtDateShortFmt.format(parseISO(s));
     }catch(e){ return String(s == null ? '' : s); }
   }
 
@@ -1037,7 +1041,8 @@ body.resizing .booking{transition:none}
     if(s === '') return '';
     var n = Number(s);
     if(!isFinite(n)) return '';
-    return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(n) + ' ₽';
+    if(!fmtPriceFmt) fmtPriceFmt = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+    return fmtPriceFmt.format(n) + ' ₽';
   }
 
   function uid(){
@@ -1346,21 +1351,22 @@ body.resizing .booking{transition:none}
     // В режиме «Все записи» считаем всё, в режиме дня — только выбранную дату.
     // Следы переноса и отменённые записи в статистику не входят: всего = сумма по постам.
     var all = state.view === 'all';
-    var pool = state.bookings.filter(function(b){
-      return b.status !== 'moved' && b.status !== 'canceled' && (all || b.date === state.date);
-    });
+    var total = 0, active = 0, perPost = {};
+    for(var i = 0; i < state.bookings.length; i++){
+      var b = state.bookings[i];
+      if(b.status === 'moved' || b.status === 'canceled') continue;
+      if(!all && b.date !== state.date) continue;
+      total++;
+      if(b.status === 'active') active++;
+      var bp = +b.post;
+      perPost[bp] = (perPost[bp] || 0) + 1;
+    }
     var cards = [
-      { label: all ? 'Всего записей' : 'Записей на день', value:pool.length, ic:'▦' },
-      { label:'В работе', value:pool.filter(function(b){return b.status==='active';}).length, ic:'▶' }
+      { label: all ? 'Всего записей' : 'Записей на день', value: total, ic:'▦' },
+      { label:'В работе', value: active, ic:'▶' }
     ];
     for(var p = 1; p <= state.posts; p++){
-      cards.push({
-        label:'Пост ' + p,
-        value: pool.filter((function(postNum){
-          return function(b){ return +b.post === postNum; };
-        })(p)).length,
-        ic: String(p)
-      });
+      cards.push({ label:'Пост ' + p, value: perPost[p] || 0, ic:String(p) });
     }
     $('stats').style.setProperty('--stat-cols', String(cards.length));
     $('stats').innerHTML = cards.map(function(c){
@@ -1558,36 +1564,48 @@ body.resizing .booking{transition:none}
   }
 
   // --- Отрисовка таймлайна ---
+  var boardRenderKey = null, timeColFilled = false;
+
   function renderBoard(){
     if(state.view === 'all') return; // в этом виде таймлайн скрыт
 
-    // Посты: заголовки, колонки и их ширины
+    // Посты: заголовки и колонки пересобираем только при смене набора постов/разворота
     var shown = postsForDisplay();
     var weights = getWeights();
-    renderPostsHeader(shown, weights);
-    applyBoardColumns(shown, weights);
-    var board = $('board');
-    var nowLine = $('nowLine');
-    var oldCols = board.querySelectorAll('.post-col');
-    for(var ci = oldCols.length - 1; ci >= 0; ci--) oldCols[ci].parentNode.removeChild(oldCols[ci]);
-    shown.forEach(function(p){
-      var col = document.createElement('div');
-      col.className = 'post-col';
-      col.setAttribute('data-post', String(p));
-      board.insertBefore(col, nowLine);
-    });
-
-    // Шкала времени
-    var labels = '';
-    for(var h = START/60; h <= END/60; h++){
-      labels += '<div class="time-label" style="top:'+((h-START/60)*HOUR_H)+'px">'+pad(h)+':00</div>';
+    var headKey = shown.join(',') + '|' + state.posts + '|' + (state.expandedPost || '');
+    if(boardRenderKey !== headKey){
+      renderPostsHeader(shown, weights);
+      applyBoardColumns(shown, weights);
+      var board = $('board');
+      var nowLine = $('nowLine');
+      var oldCols = board.querySelectorAll('.post-col');
+      for(var ci = oldCols.length - 1; ci >= 0; ci--) oldCols[ci].parentNode.removeChild(oldCols[ci]);
+      shown.forEach(function(p){
+        var col = document.createElement('div');
+        col.className = 'post-col';
+        col.setAttribute('data-post', String(p));
+        board.insertBefore(col, nowLine);
+      });
+      boardRenderKey = headKey;
+    } else {
+      applyBoardColumns(shown, weights);
     }
-    $('timeCol').innerHTML = labels;
 
-    // Колонки постов
+    // Шкала времени — статичная, рисуем один раз
+    if(!timeColFilled){
+      var labels = '';
+      for(var h = START/60; h <= END/60; h++){
+        labels += '<div class="time-label" style="top:'+((h-START/60)*HOUR_H)+'px">'+pad(h)+':00</div>';
+      }
+      $('timeCol').innerHTML = labels;
+      timeColFilled = true;
+    }
+
+    // Колонки постов: записи текущего дня фильтруем один раз
+    var dayBookings = state.bookings.filter(function(b){ return b.date === state.date; });
     Array.prototype.forEach.call(document.querySelectorAll('.post-col'), function(col){
       var post = +col.getAttribute('data-post');
-      var items = state.bookings.filter(function(b){ return b.date === state.date && +b.post === post; });
+      var items = dayBookings.filter(function(b){ return +b.post === post; });
       // Занимающие и незанимающие записи раскладываются по дорожкам отдельно:
       // отменённые и следы переноса не сужают реальные плашки и не накладываются друг на друга.
       var occupying = items.filter(function(b){ return b.status !== 'canceled' && b.status !== 'moved'; });
@@ -1646,8 +1664,17 @@ body.resizing .booking{transition:none}
       col.innerHTML = html;
     });
 
-    // Линия текущего времени
+    updateNowLine();
+  }
+
+  // Отдельное обновление линии текущего времени — без перерисовки всего таймлайна
+  function updateNowLine(){
     var line = $('nowLine');
+    if(!line) return;
+    if(state.view !== 'day'){
+      line.hidden = true;
+      return;
+    }
     var now = new Date();
     var nowMin = now.getHours()*60 + now.getMinutes();
     if(state.date === todayISO() && nowMin >= START && nowMin <= END){
@@ -1657,7 +1684,6 @@ body.resizing .booking{transition:none}
     }else{
       line.hidden = true;
     }
-
   }
 
   // --- Отрисовка компактного списка справа от доски ---
@@ -2316,8 +2342,8 @@ body.resizing .booking{transition:none}
     var menu = $('statusMenu');
     if(menu && !menu.hidden && !ev.target.closest('#statusMenu')) closeStatusMenu();
   });
-  window.addEventListener('resize', closeStatusMenu);
-  window.addEventListener('scroll', closeStatusMenu, true);
+  window.addEventListener('resize', function(){ if(statusMenuId !== null) closeStatusMenu(); });
+  window.addEventListener('scroll', function(){ if(statusMenuId !== null) closeStatusMenu(); }, true);
 
   // --- Экспорт / импорт ---
   function exportData(){
@@ -2597,10 +2623,10 @@ body.resizing .booking{transition:none}
   ensurePostsCoverBookings();
   $('datePicker').value = state.date;
   renderAll();
-  // Обновляем линию времени раз в минуту, но не во время работы с окнами
+  // Обновляем только линию времени раз в минуту, не перерисовывая таймлайн целиком
   setInterval(function(){
     if($('overlay').classList.contains('open') || $('moveOverlay').classList.contains('open')) return;
-    renderBoard();
+    updateNowLine();
   }, 60000);
 })();
 </script>
