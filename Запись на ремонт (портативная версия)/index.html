@@ -306,7 +306,7 @@ h1,h2,h3,h4{font-family:var(--font-mono);font-weight:400;letter-spacing:-.01em;c
 .legend span{display:flex;align-items:center;gap:6px}
 .legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
 
-.board-scroll{overflow-x:auto}
+.board-scroll{overflow:auto;overscroll-behavior:contain}
 /* Показываем только выбранную вкладку */
 .board-card.view-all .board-scroll{display:none}
 .board-card.view-day .all-wrap{display:none}
@@ -316,6 +316,7 @@ h1,h2,h3,h4{font-family:var(--font-mono);font-weight:400;letter-spacing:-.01em;c
   grid-template-columns:var(--time-w) repeat(var(--posts,3),minmax(0,1fr));
 }
 .board-head{
+  position:sticky;top:0;z-index:5;
   height:44px;align-items:stretch;
   background:var(--surface-2);border-bottom:1px solid var(--line);
 }
@@ -622,7 +623,7 @@ body.resizing .booking{transition:none}
   .app{padding:0;max-width:none}
   .work-area{display:block}
   .board-card,.stat{box-shadow:none}
-  .board-scroll{overflow:visible}
+  .board-scroll{overflow:visible;max-height:none!important}
   .stat,.booking,.at-status,.mini-post,.b-tag,.up-mini{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .all-table th{position:static}
   .all-table tbody tr{cursor:default}
@@ -759,7 +760,7 @@ body.resizing .booking{transition:none}
       </table>
     </div>
 
-    <div class="board-scroll">
+    <div class="board-scroll" id="boardScroll">
       <div class="board-wrap">
         <div class="board-head" id="boardHead">
           <div class="head-time">Время</div>
@@ -1665,6 +1666,22 @@ body.resizing .booking{transition:none}
     });
 
     updateNowLine();
+    updateBoardViewport();
+  }
+
+  // Высота панели таймлайна подстраивается под окно: прокручиваются только посты
+  function updateBoardViewport(){
+    var el = $('boardScroll');
+    if(!el) return;
+    if(state.view !== 'day'){
+      el.style.maxHeight = '';
+      return;
+    }
+    var rect = el.getBoundingClientRect();
+    var top = rect.top + (window.pageYOffset || document.documentElement.scrollTop || 0);
+    var avail = Math.floor((window.innerHeight || 768) - top - 16);
+    if(avail < 280) avail = 280;
+    el.style.maxHeight = avail + 'px';
   }
 
   // Отдельное обновление линии текущего времени — без перерисовки всего таймлайна
@@ -2342,7 +2359,10 @@ body.resizing .booking{transition:none}
     var menu = $('statusMenu');
     if(menu && !menu.hidden && !ev.target.closest('#statusMenu')) closeStatusMenu();
   });
-  window.addEventListener('resize', function(){ if(statusMenuId !== null) closeStatusMenu(); });
+  window.addEventListener('resize', function(){
+    if(statusMenuId !== null) closeStatusMenu();
+    if(state.view === 'day') updateBoardViewport();
+  });
   window.addEventListener('scroll', function(){ if(statusMenuId !== null) closeStatusMenu(); }, true);
 
   // --- Экспорт / импорт ---
@@ -2514,6 +2534,31 @@ body.resizing .booking{transition:none}
     var handle = ev.target.closest('.b-resize');
     if(handle) startResize(ev, handle);
   });
+  // Колесо мыши над таймлайном прокручивает только посты, страница остаётся на месте
+  $('boardScroll').addEventListener('wheel', function(ev){
+    if(state.view !== 'day') return;
+    var el = this;
+    var mult = ev.deltaMode === 1 ? 16 : (ev.deltaMode === 2 ? (window.innerHeight || 768) : 1);
+    var dy = (ev.deltaY || 0) * mult;
+    var dx = (ev.deltaX || 0) * mult;
+    if(Math.abs(dx) > Math.abs(dy)){
+      ev.preventDefault();
+      var nx = el.scrollLeft + dx;
+      if(nx < 0) nx = 0;
+      var maxX = el.scrollWidth - el.clientWidth;
+      if(maxX > 0 && nx > maxX) nx = maxX;
+      el.scrollLeft = nx;
+      return;
+    }
+    if(dy !== 0){
+      ev.preventDefault();
+      var ny = el.scrollTop + dy;
+      if(ny < 0) ny = 0;
+      var maxY = el.scrollHeight - el.clientHeight;
+      if(maxY > 0 && ny > maxY) ny = maxY;
+      el.scrollTop = ny;
+    }
+  }, { passive: false });
   $('boardHead').addEventListener('click', function(ev){
     var btn = ev.target.closest('.post-btn');
     if(!btn) return;
