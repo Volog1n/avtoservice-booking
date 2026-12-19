@@ -175,7 +175,7 @@ h1,h2,h3,h4{font-family:var(--font-mono);font-weight:400;letter-spacing:-.01em;c
 .add-btn .plus{font-size:17px;line-height:1}
 
 /* ---------- Сводка ---------- */
-.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:18px 0;background:var(--surface);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(var(--stat-cols,5),minmax(0,1fr));gap:0;margin:18px 0;background:var(--surface);border:1px solid var(--line)}
 .stat{
   background:transparent;border:0;border-right:1px solid var(--line);border-radius:0;
   padding:14px 16px;box-shadow:none;display:flex;align-items:center;gap:12px;min-width:0;
@@ -199,6 +199,13 @@ h1,h2,h3,h4{font-family:var(--font-mono);font-weight:400;letter-spacing:-.01em;c
   display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
 }
 .board-title h2{font-family:var(--font-mono);font-size:15px;font-weight:400;margin:0;color:var(--text)}
+
+/* Управление постами (видны только в таймлайне дня) */
+.posts-tools{display:none;align-items:center;gap:6px;flex-wrap:wrap}
+.board-card.view-day .posts-tools{display:flex}
+.posts-count{font-family:var(--font-mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.posts-tools .mini-btn{padding:5px 8px;font-size:12px}
+.posts-tools .mini-btn:disabled{opacity:.45;cursor:not-allowed}
 
 /* Переключатель вида: все записи / таймлайн дня */
 .view-tabs{display:flex;gap:0;background:transparent;border:1px solid var(--line);border-radius:0;padding:0}
@@ -260,7 +267,7 @@ h1,h2,h3,h4{font-family:var(--font-mono);font-weight:400;letter-spacing:-.01em;c
 .board-wrap{min-width:780px}
 .board-head,.board{
   display:grid;
-  grid-template-columns:var(--time-w) repeat(3,minmax(0,1fr));
+  grid-template-columns:var(--time-w) repeat(var(--posts,3),minmax(0,1fr));
 }
 .board-head{
   height:44px;align-items:stretch;
@@ -272,15 +279,36 @@ h1,h2,h3,h4{font-family:var(--font-mono);font-weight:400;letter-spacing:-.01em;c
   border-right:1px solid var(--line);
 }
 .head-post{
-  display:flex;align-items:center;justify-content:center;gap:8px;
+  position:relative;
+  display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;
   font-family:var(--font-mono);font-size:13px;font-weight:400;color:var(--text);border-right:1px solid var(--line);
 }
 .head-post:last-child{border-right:0}
 .post-badge{
-  width:22px;height:22px;border-radius:0;color:var(--ink-text);background:var(--ink);
+  width:22px;height:22px;border-radius:0;color:var(--ink-text);background:var(--ink);flex:none;
   display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;font-weight:400;
 }
 .post-1,.post-2,.post-3{background:var(--ink);color:var(--ink-text)}
+.post-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.post-actions{display:flex;gap:2px;flex:none}
+.post-btn{
+  width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);background:var(--surface);color:var(--muted);
+  font-family:var(--font-mono);font-size:12px;line-height:1;padding:0;border-radius:0;cursor:pointer;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.post-btn:hover{background:var(--hover);color:var(--text);border-color:var(--line-strong)}
+.post-remove:hover{color:var(--danger);border-color:var(--danger-line);background:var(--danger-bg)}
+.post-split{
+  position:absolute;top:0;right:-5px;width:10px;height:100%;cursor:col-resize;z-index:4;touch-action:none;
+}
+.post-split::after{
+  content:"";position:absolute;top:25%;bottom:25%;left:4px;width:2px;background:var(--line-strong);
+  opacity:.45;transition:opacity .15s,background .15s;
+}
+.post-split:hover::after,.post-split:active::after{opacity:1;background:var(--accent)}
+body.col-resizing{user-select:none;-webkit-user-select:none;cursor:col-resize}
+body.col-resizing .booking{pointer-events:none}
 
 .board{position:relative;height:calc(var(--hour) * 14)}
 .time-col{
@@ -542,7 +570,7 @@ body.resizing .booking{transition:none}
     --st-moved-color:#555;--st-moved-bg:#f7f7f7;
   }
   body{background:#fff;color:#222;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .topbar,.footer,.board-title .legend,.board-title .view-tabs,.add-btn,.now-line,.side-card,.filter-bar,.overlay,.toast,.ctx-menu{display:none!important}
+  .topbar,.footer,.board-title .legend,.board-title .view-tabs,.posts-tools,.post-actions,.post-split,.add-btn,.now-line,.side-card,.filter-bar,.overlay,.toast,.ctx-menu{display:none!important}
   .app{padding:0;max-width:none}
   .work-area{display:block}
   .board-card,.stat{box-shadow:none}
@@ -621,6 +649,11 @@ body.resizing .booking{transition:none}
   <section class="board-card view-all">
     <div class="board-title">
       <h2 id="boardTitle">Все записи</h2>
+      <div class="posts-tools" id="postsTools">
+        <span class="posts-count" id="postsCount">Постов: 3</span>
+        <button type="button" class="mini-btn" id="addPostBtn" title="Добавить пост">+ Пост</button>
+        <button type="button" class="mini-btn" id="resetWidthsBtn" title="Сбросить ширины постов">Ширины =</button>
+      </div>
       <div class="view-tabs" role="group" aria-label="Вид расписания">
         <button type="button" class="view-tab active" id="viewAllBtn">Все записи</button>
         <button type="button" class="view-tab" id="viewDayBtn">Таймлайн дня</button>
@@ -661,17 +694,11 @@ body.resizing .booking{transition:none}
 
     <div class="board-scroll">
       <div class="board-wrap">
-        <div class="board-head">
+        <div class="board-head" id="boardHead">
           <div class="head-time">Время</div>
-          <div class="head-post"><span class="post-badge post-1">1</span> Пост 1</div>
-          <div class="head-post"><span class="post-badge post-2">2</span> Пост 2</div>
-          <div class="head-post"><span class="post-badge post-3">3</span> Пост 3</div>
         </div>
         <div class="board" id="board">
           <div class="time-col" id="timeCol"></div>
-          <div class="post-col" data-post="1"></div>
-          <div class="post-col" data-post="2"></div>
-          <div class="post-col" data-post="3"></div>
           <div class="now-line" id="nowLine" hidden><b id="nowLabel"></b></div>
         </div>
       </div>
@@ -840,10 +867,12 @@ body.resizing .booking{transition:none}
 
   // --- Константы ---
   var KEY = 'zapis-na-remont-v1';
+  var SETTINGS_KEY = 'zapis-na-remont-v1-settings';
   var START = 8 * 60;        // начало рабочего дня, 08:00
   var END   = 22 * 60;       // конец рабочего дня, 22:00
   var MAX_DURATION = 840;    // максимальная длительность — весь рабочий день (08:00–22:00)
   var MAX_OVERLAP  = 2;      // сколько машин можно записать на пост в одно время
+  var MAX_POSTS    = 8;      // максимум постов в расписании
   var HOUR_H = 60;           // высота часа в пикселях (совпадает с --hour)
 
   var STATUS = {
@@ -855,7 +884,8 @@ body.resizing .booking{transition:none}
   };
 
   // view: 'all' — таблица всех записей (по умолчанию), 'day' — таймлайн выбранного дня
-  var state = { date: todayISO(), bookings: [], view: 'all', filterText: '', filterStatus: '' };
+  var state = { date: todayISO(), bookings: [], view: 'all', filterText: '', filterStatus: '',
+                posts: 3, postWeights: null, expandedPost: null };
   var editingId = null;
 
   // --- Вспомогательные функции ---
@@ -1004,7 +1034,7 @@ body.resizing .booking{transition:none}
     if(!client) return null;
 
     var post = Number(raw.post);
-    if(!isFinite(post) || Math.floor(post) !== post || post < 1 || post > 3) post = 1;
+    if(!isFinite(post) || Math.floor(post) !== post || post < 1 || post > MAX_POSTS) post = 1;
 
     var duration = Number(raw.duration);
     if(!isFinite(duration) || duration <= 0) duration = 60;
@@ -1133,6 +1163,61 @@ body.resizing .booking{transition:none}
     }
   }
 
+  // --- Настройки постов (количество и ширины колонок) ---
+  function equalWeights(n){
+    var arr = [];
+    for(var i = 0; i < n; i++) arr.push(1 / n);
+    return arr;
+  }
+
+  function normalizeWeights(list, n){
+    if(!Array.isArray(list) || list.length !== n) return null;
+    var sum = 0, out = [];
+    for(var i = 0; i < n; i++){
+      var w = +list[i];
+      if(!isFinite(w) || w <= 0) return null;
+      out.push(w);
+      sum += w;
+    }
+    if(sum <= 0) return null;
+    return out.map(function(w){ return w / sum; });
+  }
+
+  function getWeights(){
+    return normalizeWeights(state.postWeights, state.posts) || equalWeights(state.posts);
+  }
+
+  function saveSettings(){
+    try{
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify({ posts: state.posts, postWeights: state.postWeights }));
+    }catch(e){ /* настройки не критичны для работы */ }
+  }
+
+  function loadSettings(){
+    var raw = null;
+    try{ raw = localStorage.getItem(SETTINGS_KEY); }catch(e){ raw = null; }
+    if(!raw) return;
+    try{
+      var obj = JSON.parse(raw);
+      if(!obj || typeof obj !== 'object') return;
+      var n = Number(obj.posts);
+      if(isFinite(n) && Math.floor(n) === n && n >= 1 && n <= MAX_POSTS) state.posts = n;
+      state.postWeights = normalizeWeights(obj.postWeights, state.posts);
+    }catch(e){ /* повреждённые настройки игнорируем */ }
+  }
+
+  function ensurePostsCoverBookings(){
+    var maxPost = 0;
+    state.bookings.forEach(function(b){
+      if(b && b.status !== 'moved' && +b.post > maxPost) maxPost = +b.post;
+    });
+    if(maxPost > state.posts){
+      state.posts = Math.min(MAX_POSTS, maxPost);
+      state.postWeights = null;
+    }
+    if(state.expandedPost && (state.expandedPost < 1 || state.expandedPost > state.posts)) state.expandedPost = null;
+  }
+
   // --- Проверка пересечений ---
   // На одном посту в одно время допускается до двух машин.
   function overlapCount(post, date, startMin, endMin, ignoreId){
@@ -1175,11 +1260,18 @@ body.resizing .booking{transition:none}
     });
     var cards = [
       { label: all ? 'Всего записей' : 'Записей на день', value:pool.length, ic:'▦' },
-      { label:'В работе', value:pool.filter(function(b){return b.status==='active';}).length, ic:'▶' },
-      { label:'Пост 1', value:pool.filter(function(b){return +b.post===1;}).length, ic:'1' },
-      { label:'Пост 2', value:pool.filter(function(b){return +b.post===2;}).length, ic:'2' },
-      { label:'Пост 3', value:pool.filter(function(b){return +b.post===3;}).length, ic:'3' }
+      { label:'В работе', value:pool.filter(function(b){return b.status==='active';}).length, ic:'▶' }
     ];
+    for(var p = 1; p <= state.posts; p++){
+      cards.push({
+        label:'Пост ' + p,
+        value: pool.filter((function(postNum){
+          return function(b){ return +b.post === postNum; };
+        })(p)).length,
+        ic: String(p)
+      });
+    }
+    $('stats').style.setProperty('--stat-cols', String(cards.length));
     $('stats').innerHTML = cards.map(function(c){
       return '<div class="stat">' +
         '<div class="stat-icon" aria-hidden="true">'+c.ic+'</div>' +
@@ -1188,9 +1280,212 @@ body.resizing .booking{transition:none}
     }).join('');
   }
 
+  // Какие посты показывать в таймлайне (все или один развёрнутый)
+  function postsForDisplay(){
+    if(state.expandedPost && state.expandedPost >= 1 && state.expandedPost <= state.posts){
+      return [state.expandedPost];
+    }
+    var arr = [];
+    for(var p = 1; p <= state.posts; p++) arr.push(p);
+    return arr;
+  }
+
+  // Применяет ширины колонок постов к сетке заголовка и доски
+  function applyBoardColumns(shown, weights){
+    var board = $('board');
+    var head = $('boardHead');
+    var cols;
+    if(state.expandedPost || shown.length <= 1){
+      cols = 'var(--time-w) minmax(0,1fr)';
+    } else {
+      cols = 'var(--time-w) ' + weights.map(function(w){
+        return 'minmax(0,' + w.toFixed(4) + 'fr)';
+      }).join(' ');
+    }
+    if(board) board.style.gridTemplateColumns = cols;
+    if(head) head.style.gridTemplateColumns = cols;
+    var wrap = document.querySelector('.board-wrap');
+    if(wrap) wrap.style.minWidth = (66 + shown.length * 230) + 'px';
+  }
+
+  function renderPostsHeader(shown, weights){
+    var head = $('boardHead');
+    if(!head) return;
+    var html = '<div class="head-time">Время</div>';
+    shown.forEach(function(p, idx){
+      var isExpanded = state.expandedPost === p;
+      var actions = '';
+      if(state.posts > 1){
+        actions += '<button type="button" class="post-btn post-expand" data-action="expand" data-post="' + p + '" title="' + (isExpanded ? 'Свернуть пост' : 'Развернуть пост на всю ширину') + '" aria-label="' + (isExpanded ? 'Свернуть пост ' : 'Развернуть пост ') + p + '">' + (isExpanded ? '⤡' : '⤢') + '</button>';
+        actions += '<button type="button" class="post-btn post-remove" data-action="remove" data-post="' + p + '" title="Убрать пост ' + p + '" aria-label="Убрать пост ' + p + '">×</button>';
+      }
+      var split = (!state.expandedPost && state.posts > 1 && idx < shown.length - 1)
+        ? '<span class="post-split" data-post="' + p + '" title="Потяните, чтобы изменить ширину поста" role="separator" aria-orientation="vertical"></span>'
+        : '';
+      html += '<div class="head-post" data-post="' + p + '">' +
+        '<span class="post-badge">' + p + '</span><span class="post-name">Пост ' + p + '</span>' +
+        '<span class="post-actions">' + actions + '</span>' + split + '</div>';
+    });
+    head.innerHTML = html;
+  }
+
+  function updatePostsTools(){
+    var count = $('postsCount');
+    if(count) count.textContent = 'Постов: ' + state.posts;
+    var add = $('addPostBtn');
+    if(add) add.disabled = state.posts >= MAX_POSTS;
+    var reset = $('resetWidthsBtn');
+    if(reset) reset.disabled = state.posts <= 1;
+  }
+
+  function addPost(){
+    if(state.posts >= MAX_POSTS){ toast('Максимум постов: ' + MAX_POSTS); return; }
+    var oldPosts = state.posts;
+    state.posts++;
+    if(state.postWeights){
+      var w = normalizeWeights(state.postWeights, oldPosts);
+      if(w){
+        var scaled = w.map(function(x){ return x * (oldPosts / state.posts); });
+        scaled.push(1 / state.posts);
+        state.postWeights = normalizeWeights(scaled, state.posts);
+      } else {
+        state.postWeights = null;
+      }
+    }
+    state.expandedPost = null;
+    saveSettings();
+    renderAll();
+    toast('Добавлен пост ' + state.posts);
+  }
+
+  function removePost(p){
+    if(state.posts <= 1){ toast('Должен остаться хотя бы один пост'); return; }
+    var busy = state.bookings.some(function(b){
+      return b && b.status !== 'moved' && +b.post === p;
+    });
+    if(busy){
+      toast('На посте ' + p + ' есть записи — сначала перенесите их на другой пост');
+      return;
+    }
+    state.posts--;
+    state.bookings.forEach(function(b){
+      if(!b) return;
+      if(b.status === 'moved'){
+        b.post = Math.min(state.posts, Math.max(1, +b.post > p ? +b.post - 1 : +b.post));
+      } else if(+b.post > p){
+        b.post = +b.post - 1;
+      }
+    });
+    if(state.postWeights){
+      var w = normalizeWeights(state.postWeights, state.posts + 1);
+      if(w){
+        w.splice(p - 1, 1);
+        state.postWeights = normalizeWeights(w, state.posts);
+      } else {
+        state.postWeights = null;
+      }
+    }
+    if(state.expandedPost === p) state.expandedPost = null;
+    else if(state.expandedPost && state.expandedPost > p) state.expandedPost--;
+    saveSettings();
+    save();
+    renderAll();
+    toast('Пост ' + p + ' убран');
+  }
+
+  function resetPostWidths(){
+    state.postWeights = null;
+    saveSettings();
+    renderAll();
+    toast('Ширины постов сброшены');
+  }
+
+  // --- Изменение ширины постов перетаскиванием границы между ними ---
+  var splitState = null;
+
+  function startPostSplit(ev, handle){
+    if(state.expandedPost || state.posts <= 1) return;
+    var p = +handle.getAttribute('data-post'); // номер левого поста (1-based)
+    if(!(p >= 1 && p < state.posts)) return;
+    var cols = document.querySelectorAll('.post-col');
+    if(!cols.length) return;
+    var total = 0;
+    Array.prototype.forEach.call(cols, function(col){
+      total += col.getBoundingClientRect().width;
+    });
+    if(!(total > 0)) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    var weights = getWeights();
+    splitState = {
+      leftIndex: p - 1,
+      startX: ev.clientX,
+      totalPx: total,
+      startLeft: weights[p - 1],
+      startRight: weights[p],
+      origWeights: weights.slice(),
+      weights: weights.slice()
+    };
+    document.body.classList.add('col-resizing');
+    document.addEventListener('mousemove', onPostSplitMove);
+    document.addEventListener('mouseup', onPostSplitEnd);
+  }
+
+  function onPostSplitMove(ev){
+    if(!splitState) return;
+    var st = splitState;
+    var delta = (ev.clientX - st.startX) / st.totalPx;
+    var minFrac = Math.min(0.45, 110 / st.totalPx);
+    var pair = st.startLeft + st.startRight;
+    var newLeft = Math.max(minFrac, Math.min(st.startLeft + delta, pair - minFrac));
+    var newRight = pair - newLeft;
+    st.weights[st.leftIndex] = newLeft;
+    st.weights[st.leftIndex + 1] = newRight;
+    state.postWeights = normalizeWeights(st.weights, state.posts);
+    applyBoardColumns(postsForDisplay(), getWeights());
+  }
+
+  function onPostSplitEnd(){
+    if(!splitState) return;
+    splitState = null;
+    document.removeEventListener('mousemove', onPostSplitMove);
+    document.removeEventListener('mouseup', onPostSplitEnd);
+    document.body.classList.remove('col-resizing');
+    state.postWeights = normalizeWeights(state.postWeights, state.posts);
+    saveSettings();
+  }
+
+  function cancelPostSplit(){
+    if(!splitState) return;
+    var st = splitState;
+    splitState = null;
+    document.removeEventListener('mousemove', onPostSplitMove);
+    document.removeEventListener('mouseup', onPostSplitEnd);
+    document.body.classList.remove('col-resizing');
+    state.postWeights = normalizeWeights(st.origWeights, state.posts);
+    applyBoardColumns(postsForDisplay(), getWeights());
+  }
+
   // --- Отрисовка таймлайна ---
   function renderBoard(){
     if(state.view === 'all') return; // в этом виде таймлайн скрыт
+
+    // Посты: заголовки, колонки и их ширины
+    var shown = postsForDisplay();
+    var weights = getWeights();
+    renderPostsHeader(shown, weights);
+    applyBoardColumns(shown, weights);
+    var board = $('board');
+    var nowLine = $('nowLine');
+    var oldCols = board.querySelectorAll('.post-col');
+    for(var ci = oldCols.length - 1; ci >= 0; ci--) oldCols[ci].parentNode.removeChild(oldCols[ci]);
+    shown.forEach(function(p){
+      var col = document.createElement('div');
+      col.className = 'post-col';
+      col.setAttribute('data-post', String(p));
+      board.insertBefore(col, nowLine);
+    });
+
     // Шкала времени
     var labels = '';
     for(var h = START/60; h <= END/60; h++){
@@ -1391,6 +1686,7 @@ body.resizing .booking{transition:none}
     $('viewAllBtn').classList.toggle('active', all);
     $('viewDayBtn').classList.toggle('active', !all);
     $('boardTitle').textContent = all ? 'Все записи' : 'Расписание · ' + fmtDateLong(state.date);
+    updatePostsTools();
     renderStats();
     renderAllTable();
     renderBoard();
@@ -1432,7 +1728,15 @@ body.resizing .booking{transition:none}
 
     var d = data || {};
     $('fDate').value   = d.date     || state.date;
-    $('fPost').value   = d.post     || '1';
+    // Список постов в форме соответствует текущему количеству постов
+    var postOpts = '';
+    for(var pi = 1; pi <= state.posts; pi++){
+      postOpts += '<option value="' + pi + '">Пост ' + pi + '</option>';
+    }
+    $('fPost').innerHTML = postOpts;
+    var wantedPost = d.post != null ? +d.post : 1;
+    if(!(wantedPost >= 1 && wantedPost <= state.posts) || Math.floor(wantedPost) !== wantedPost) wantedPost = 1;
+    $('fPost').value = String(wantedPost);
     $('fStart').value  = d.start    || '09:00';
 
     // Длительность может быть нестандартной (например, 90 минут после переноса):
@@ -1489,6 +1793,7 @@ body.resizing .booking{transition:none}
     setError(errorEl, '');
     var date = (params && params.date) || $('fDate').value;
     var post = +$('fPost').value;
+    if(!(post >= 1 && post <= state.posts) || Math.floor(post) !== post) post = 1;
     var start = (params && params.start) || $('fStart').value;
     var duration = (params && params.duration != null) ? +params.duration : +$('fDuration').value;
     var client = cleanStr($('fClient').value, 60);
@@ -1925,7 +2230,8 @@ body.resizing .booking{transition:none}
 
   // --- Экспорт / импорт ---
   function exportData(){
-    var data = JSON.stringify({ app:'zapis-na-remont', version:1, exportedAt:new Date().toISOString(), bookings:state.bookings }, null, 2);
+    var data = JSON.stringify({ app:'zapis-na-remont', version:1, exportedAt:new Date().toISOString(),
+      posts:state.posts, postWeights:state.postWeights, bookings:state.bookings }, null, 2);
     var blob = new Blob([data], { type:'application/json;charset=utf-8' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
@@ -1994,6 +2300,8 @@ body.resizing .booking{transition:none}
       }
       var clean = norm.list;
       var skipped = norm.skipped;
+      var metaPosts = (obj && !Array.isArray(obj)) ? Number(obj.posts) : NaN;
+      var metaWeights = (obj && !Array.isArray(obj)) ? obj.postWeights : null;
       var hadBookings = state.bookings.length > 0;
       var replace = true;
       if(hadBookings){
@@ -2001,12 +2309,21 @@ body.resizing .booking{transition:none}
       }
       if(replace){
         state.bookings = clean;
+        if(isFinite(metaPosts) && Math.floor(metaPosts) === metaPosts && metaPosts >= 1 && metaPosts <= MAX_POSTS){
+          state.posts = metaPosts;
+          state.postWeights = normalizeWeights(metaWeights, state.posts);
+        }else{
+          state.postWeights = null;
+        }
       }else{
         var existing = {};
         state.bookings.forEach(function(b){ if(b && b.id) existing[b.id] = true; });
         state.bookings = state.bookings.concat(normalizeBookings(clean, existing).list);
       }
+      ensurePostsCoverBookings();
+      state.expandedPost = null;
       cleanupMovedTraces();
+      saveSettings();
       save();
       renderAll();
       var msg = (replace ? 'Загружено записей: ' : 'Добавлено записей: ') + clean.length;
@@ -2070,6 +2387,27 @@ body.resizing .booking{transition:none}
     var handle = ev.target.closest('.b-resize');
     if(handle) startResize(ev, handle);
   });
+  $('boardHead').addEventListener('click', function(ev){
+    var btn = ev.target.closest('.post-btn');
+    if(!btn) return;
+    var p = +btn.getAttribute('data-post');
+    var action = btn.getAttribute('data-action');
+    if(action === 'expand'){
+      state.expandedPost = (state.expandedPost === p) ? null : p;
+      renderAll();
+    } else if(action === 'remove'){
+      removePost(p);
+    }
+  });
+  $('boardHead').addEventListener('mousedown', function(ev){
+    var split = ev.target.closest('.post-split');
+    if(split) startPostSplit(ev, split);
+  });
+  $('boardHead').addEventListener('dblclick', function(ev){
+    if(ev.target.closest('.post-split')) resetPostWidths();
+  });
+  $('addPostBtn').addEventListener('click', addPost);
+  $('resetWidthsBtn').addEventListener('click', resetPostWidths);
 
   // Подсветить нужную строку в общей таблице
   function flashRow(id){
@@ -2123,6 +2461,7 @@ body.resizing .booking{transition:none}
     if(ev.key !== 'Escape') return;
     if(!$('statusMenu').hidden){ closeStatusMenu(); return; }
     if(resizeState){ cancelResize(); return; }
+    if(splitState){ cancelPostSplit(); return; }
     if($('moveOverlay').classList.contains('open')) closeMove();
     else if($('overlay').classList.contains('open')) closeModal();
   });
@@ -2152,6 +2491,8 @@ body.resizing .booking{transition:none}
     $('dataNote').innerHTML = 'Данные хранятся в браузере. Для переноса на другой ПК используйте «Экспорт в файл». Запускайте <b>«Запись на ремонт.exe»</b>, чтобы данные лежали в папке приложения.';
   }
   load();
+  loadSettings();
+  ensurePostsCoverBookings();
   $('datePicker').value = state.date;
   renderAll();
   // Обновляем линию времени раз в минуту, но не во время работы с окнами
