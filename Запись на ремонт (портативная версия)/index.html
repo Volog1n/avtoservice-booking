@@ -578,6 +578,10 @@ body.resizing .booking{transition:none}
 }
 .ctx-menu[hidden]{display:none}
 .ctx-title{font-size:11.5px;font-weight:600;color:var(--muted);padding:6px 9px 7px}
+.ctx-quick{font-weight:600;color:var(--text);white-space:nowrap}
+.ctx-quick:hover,.ctx-quick:focus-visible{background:var(--accent-soft);color:var(--text)}
+.ctx-plus{width:16px;text-align:center;color:var(--accent);font-size:14px;line-height:1;flex:none}
+.ctx-sep{height:1px;background:var(--line-soft);margin:4px 6px}
 .ctx-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:8px 9px;color:var(--emphasis);font:inherit;cursor:pointer;transition:background .14s ease,color .14s ease}
 .ctx-item:hover,.ctx-item:focus-visible{background:var(--hover);color:var(--text);outline:none}
 .ctx-item i{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
@@ -941,7 +945,7 @@ body.resizing .booking{transition:none}
   </div>
 </div>
 
-<div class="ctx-menu" id="statusMenu" role="menu" aria-label="Изменить статус записи" hidden></div>
+<div class="ctx-menu" id="statusMenu" role="menu" aria-label="Действия с записью" hidden></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -2294,7 +2298,7 @@ body.resizing .booking{transition:none}
     statusMenuId = null;
   }
 
-  function openStatusMenu(ev, rec){
+  function openStatusMenu(ev, rec, opts){
     if(!rec) return;
     var menu = $('statusMenu');
     if(rec.status === 'moved'){
@@ -2304,7 +2308,13 @@ body.resizing .booking{transition:none}
     }
     ev.preventDefault();
     var keys = ['planned', 'active', 'done', 'canceled'];
-    var html = '<div class="ctx-title">Статус записи</div>' + keys.map(function(key){
+    var quick = (opts && opts.sameTime)
+      ? '<button type="button" class="ctx-item ctx-quick" role="menuitem" data-action="same-time">' +
+          '<span class="ctx-plus" aria-hidden="true">＋</span>' +
+          '<span>Ещё машина на это время</span>' +
+        '</button><div class="ctx-sep" role="separator"></div>'
+      : '';
+    var html = quick + '<div class="ctx-title">Статус записи</div>' + keys.map(function(key){
       var st = STATUS[key];
       var active = rec.status === key;
       return '<button type="button" class="ctx-item' + (active ? ' active' : '') + '" role="menuitemradio" aria-checked="' + (active ? 'true' : 'false') + '" data-status="' + key + '">' +
@@ -2348,6 +2358,20 @@ body.resizing .booking{transition:none}
     toast('Статус: ' + (STATUS[newStatus] ? STATUS[newStatus].label : newStatus));
   }
 
+  // Новая чистая запись на те же дату, пост, начало и длительность.
+  // Место проверяется по правилу «не больше двух машин на пост».
+  function addMachineAtSameTime(id){
+    var rec = state.bookings.filter(function(b){ return b.id === id; })[0];
+    if(!rec || rec.status === 'moved') return;
+    var s = timeToMin(rec.start);
+    var dur = +rec.duration || 60;
+    if(isNaN(s) || conflict(+rec.post, rec.date, s, s + dur, null)){
+      toast('На это время на посту уже две машины');
+      return;
+    }
+    openModal({ date: rec.date, post: rec.post, start: rec.start, duration: dur });
+  }
+
   function recordFromContextTarget(ev){
     var el = ev.target.closest('.booking[data-id], tr[data-id], .up-mini[data-id]');
     if(!el) return null;
@@ -2357,7 +2381,7 @@ body.resizing .booking{transition:none}
 
   $('board').addEventListener('contextmenu', function(ev){
     var rec = recordFromContextTarget(ev);
-    if(rec) openStatusMenu(ev, rec);
+    if(rec) openStatusMenu(ev, rec, { sameTime: true });
   });
   $('allBody').addEventListener('contextmenu', function(ev){
     var rec = recordFromContextTarget(ev);
@@ -2368,6 +2392,13 @@ body.resizing .booking{transition:none}
     if(rec) openStatusMenu(ev, rec);
   });
   $('statusMenu').addEventListener('click', function(ev){
+    var quick = ev.target.closest('[data-action="same-time"]');
+    if(quick && statusMenuId){
+      var quickId = statusMenuId;
+      closeStatusMenu();
+      addMachineAtSameTime(quickId);
+      return;
+    }
     var btn = ev.target.closest('[data-status]');
     if(!btn || !statusMenuId) return;
     var id = statusMenuId;
