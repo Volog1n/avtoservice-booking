@@ -150,25 +150,22 @@ h1,h2,h3,h4{font-family:var(--font-mono);font-weight:400;letter-spacing:-.01em;c
 /* ---------- Шапка ---------- */
 .topbar{
   position:relative;
-  background:var(--surface);
+  background:linear-gradient(180deg,var(--surface-2) 0%,var(--surface) 100%);
   color:var(--text);
   border:1px solid var(--line);
   border-radius:0;
-  padding:18px 20px;
-  box-shadow:none;
+  padding:16px 20px;
+  box-shadow:var(--shadow-sm);
   display:flex;
   flex-wrap:wrap;
   align-items:center;
-  gap:16px;
-}
-.topbar::before{
-  content:"";position:absolute;left:0;top:0;right:0;height:2px;background:var(--ink);
+  gap:14px 16px;
 }
 .brand{display:flex;align-items:center;gap:14px;margin-right:auto}
 .brand-icon{
-  width:42px;height:42px;border-radius:0;flex:none;
-  background:var(--ink);color:var(--ink-text);
-  border:1px solid var(--ink);
+  width:40px;height:40px;border-radius:0;flex:none;
+  background:var(--surface);color:var(--emphasis);
+  border:1px solid var(--line);
   display:flex;align-items:center;justify-content:center;
 }
 .brand h1{font-family:var(--font-mono);font-size:20px;margin:0;letter-spacing:-.02em;font-weight:400;color:var(--text)}
