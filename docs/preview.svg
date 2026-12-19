@@ -1,124 +1,223 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" font-family="ui-monospace,Consolas,'Liberation Mono',Menlo,monospace">
-  <rect width="1280" height="760" fill="#FBFBFB"/>
-  <rect x="24" y="24" width="1232" height="712" fill="#FBFBFB" stroke="#E0E0E0"/>
-  <!-- Topbar -->
-  <rect x="44" y="44" width="1192" height="76" fill="#FFFFFF" stroke="#E0E0E0"/>
-  <rect x="44" y="44" width="1192" height="2" fill="#161616"/>
-  <rect x="64" y="61" width="42" height="42" fill="#161616"/>
-  <g fill="none" stroke="#FBFBFB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M74 88l3-8a4 4 0 0 1 4-3h10a4 4 0 0 1 4 3l3 8"/>
-    <rect x="73" y="87" width="26" height="8"/>
-    <circle cx="79" cy="96" r="2.5" fill="#FBFBFB"/>
-    <circle cx="93" cy="96" r="2.5" fill="#FBFBFB"/>
-  </g>
-  <text x="118" y="80" font-size="19" fill="#161616">Запись на ремонт</text>
-  <text x="118" y="97" font-size="11" letter-spacing="1.2" fill="#6B6B6B">АВТОСЕРВИС · 3 ПОСТА · ОФЛАЙН</text>
-  <!-- Controls -->
-  <rect x="760" y="65" width="34" height="34" fill="#FFFFFF" stroke="#E0E0E0"/>
-  <text x="773" y="87" font-size="18" fill="#3A3A3A">‹</text>
-  <rect x="802" y="65" width="150" height="34" fill="#FFFFFF" stroke="#E0E0E0"/>
-  <text x="840" y="87" font-size="12" fill="#161616">18.12.2026</text>
-  <rect x="960" y="65" width="34" height="34" fill="#FFFFFF" stroke="#E0E0E0"/>
-  <text x="973" y="87" font-size="18" fill="#3A3A3A">›</text>
-  <rect x="1002" y="65" width="80" height="34" fill="#FFFFFF" stroke="#E0E0E0"/>
-  <text x="1018" y="86" font-size="11" letter-spacing=".6" fill="#3A3A3A">СЕГОДНЯ</text>
-  <rect x="1094" y="65" width="122" height="34" fill="#161616"/>
-  <text x="1112" y="86" font-size="11" letter-spacing=".7" fill="#FBFBFB">+ НОВАЯ ЗАПИСЬ</text>
-  <!-- Stats -->
-  <rect x="44" y="136" width="1192" height="72" fill="#FFFFFF" stroke="#E0E0E0"/>
-  <g stroke="#E0E0E0">
-    <line x1="282" y1="136" x2="282" y2="208"/>
-    <line x1="520" y1="136" x2="520" y2="208"/>
-    <line x1="758" y1="136" x2="758" y2="208"/>
-    <line x1="996" y1="136" x2="996" y2="208"/>
-  </g>
-  <g>
-    <rect x="62" y="153" width="38" height="38" fill="#F5F5F5" stroke="#E0E0E0"/><text x="73" y="178" font-size="16" fill="#3A3A3A">▦</text>
-    <text x="112" y="164" font-size="10" letter-spacing=".8" fill="#6B6B6B">ВСЕГО ЗАПИСЕЙ</text><text x="112" y="190" font-size="22" fill="#161616">12</text>
-    <rect x="300" y="153" width="38" height="38" fill="#F5F5F5" stroke="#E0E0E0"/><text x="311" y="178" font-size="16" fill="#3A3A3A">▶</text>
-    <text x="350" y="164" font-size="10" letter-spacing=".8" fill="#6B6B6B">В РАБОТЕ</text><text x="350" y="190" font-size="22" fill="#161616">3</text>
-    <rect x="538" y="153" width="38" height="38" fill="#F5F5F5" stroke="#E0E0E0"/><text x="552" y="178" font-size="14" fill="#3A3A3A">1</text>
-    <text x="588" y="164" font-size="10" letter-spacing=".8" fill="#6B6B6B">ПОСТ 1</text><text x="588" y="190" font-size="22" fill="#161616">5</text>
-    <rect x="776" y="153" width="38" height="38" fill="#F5F5F5" stroke="#E0E0E0"/><text x="790" y="178" font-size="14" fill="#3A3A3A">2</text>
-    <text x="826" y="164" font-size="10" letter-spacing=".8" fill="#6B6B6B">ПОСТ 2</text><text x="826" y="190" font-size="22" fill="#161616">4</text>
-    <rect x="1014" y="153" width="38" height="38" fill="#F5F5F5" stroke="#E0E0E0"/><text x="1028" y="178" font-size="14" fill="#3A3A3A">3</text>
-    <text x="1064" y="164" font-size="10" letter-spacing=".8" fill="#6B6B6B">ПОСТ 3</text><text x="1064" y="190" font-size="22" fill="#161616">3</text>
-  </g>
-  <!-- Board card -->
-  <rect x="44" y="226" width="940" height="462" fill="#FFFFFF" stroke="#E0E0E0"/>
-  <text x="62" y="254" font-size="14" fill="#161616">Все записи</text>
-  <g>
-    <rect x="760" y="238" width="92" height="28" fill="#161616"/>
-    <text x="776" y="256" font-size="10" letter-spacing=".5" fill="#FBFBFB">ВСЕ ЗАПИСИ</text>
-    <rect x="852" y="238" width="112" height="28" fill="#FFFFFF" stroke="#E0E0E0"/>
-    <text x="866" y="256" font-size="10" letter-spacing=".4" fill="#6B6B6B">ТАЙМЛАЙН ДНЯ</text>
-  </g>
-  <!-- Filter bar -->
-  <rect x="44" y="276" width="940" height="50" fill="#F5F5F5"/>
-  <line x1="44" y1="326" x2="984" y2="326" stroke="#E0E0E0"/>
-  <rect x="60" y="285" width="270" height="32" fill="#FFFFFF" stroke="#E0E0E0"/>
-  <text x="72" y="305" font-size="11" fill="#6B6B6B">Поиск: клиент, телефон, авто…</text>
-  <rect x="342" y="285" width="132" height="32" fill="#FFFFFF" stroke="#E0E0E0"/>
-  <text x="354" y="305" font-size="11" fill="#161616">Все статусы</text>
-  <rect x="486" y="285" width="80" height="32" fill="#FFFFFF" stroke="#E0E0E0"/>
-  <text x="503" y="305" font-size="11" fill="#3A3A3A">Сбросить</text>
-  <text x="824" y="305" font-size="11" fill="#6B6B6B">Показано: 12 из 12</text>
-  <!-- Table header -->
-  <rect x="44" y="326" width="940" height="34" fill="#FFFFFF"/>
-  <g font-size="10" letter-spacing=".8" fill="#6B6B6B">
-    <text x="60" y="347">ДАТА</text><text x="146" y="347">ПОСТ</text><text x="212" y="347">ВРЕМЯ</text>
-    <text x="322" y="347">КЛИЕНТ</text><text x="516" y="347">АВТО</text><text x="680" y="347">СТАТУС</text><text x="866" y="347">СТОИМОСТЬ</text>
-  </g>
-  <line x1="44" y1="360" x2="984" y2="360" stroke="#E0E0E0"/>
-  <!-- Rows -->
-  <g font-size="12">
-    <text x="60" y="390" fill="#161616">18 дек.</text><text x="146" y="390" fill="#3A3A3A">1</text><text x="212" y="390" fill="#3A3A3A">09:00–10:30</text>
-    <text x="322" y="388" fill="#161616" font-weight="600">Иван Петров</text><text x="322" y="403" fill="#6B6B6B" font-size="10">+7 999 111-22-33</text>
-    <text x="516" y="390" fill="#5C5C5C">Toyota Camry</text>
-    <rect x="680" y="376" width="110" height="20" rx="10" fill="#F3F5FF"/><text x="691" y="390" fill="#3B5CF6" font-size="10">ЗАПЛАНИРОВАНО</text>
-    <text x="866" y="390" fill="#3A3A3A">12 000 ₽</text>
-    <line x1="44" y1="414" x2="984" y2="414" stroke="#EFEFEF"/>
-    <text x="60" y="444" fill="#161616">18 дек.</text><text x="146" y="444" fill="#3A3A3A">2</text><text x="212" y="444" fill="#3A3A3A">09:30–11:00</text>
-    <text x="322" y="442" fill="#161616" font-weight="600">Мария Соколова</text><text x="516" y="444" fill="#5C5C5C">Kia Rio</text>
-    <rect x="680" y="430" width="76" height="20" rx="10" fill="#FFF7E8"/><text x="691" y="444" fill="#B45309" font-size="10">В РАБОТЕ</text>
-    <text x="866" y="444" fill="#3A3A3A">6 500 ₽</text>
-    <line x1="44" y1="468" x2="984" y2="468" stroke="#EFEFEF"/>
-    <text x="60" y="498" fill="#161616">18 дек.</text><text x="146" y="498" fill="#3A3A3A">3</text><text x="212" y="498" fill="#3A3A3A">11:00–12:00</text>
-    <text x="322" y="496" fill="#161616" font-weight="600">ООО «Ромашка»</text><text x="516" y="498" fill="#5C5C5C">Газель</text>
-    <rect x="680" y="484" width="58" height="20" rx="10" fill="#ECFDF5"/><text x="691" y="498" fill="#047857" font-size="10">ГОТОВО</text>
-    <text x="866" y="498" fill="#3A3A3A">0 ₽</text>
-    <line x1="44" y1="522" x2="984" y2="522" stroke="#EFEFEF"/>
-    <text x="60" y="552" fill="#6B6B6B">19 дек.</text><text x="146" y="552" fill="#6B6B6B">1</text><text x="212" y="552" fill="#6B6B6B">14:00–15:00</text>
-    <text x="322" y="550" fill="#6B6B6B" font-weight="600">Сергей</text><text x="516" y="552" fill="#6B6B6B">Lada Vesta</text>
-    <rect x="680" y="538" width="90" height="20" rx="10" fill="#F5F5F5"/><text x="691" y="552" fill="#6B6B6B" font-size="10">ОТМЕНЕНО</text>
-    <text x="866" y="552" fill="#6B6B6B">—</text>
-    <line x1="44" y1="576" x2="984" y2="576" stroke="#EFEFEF"/>
-    <text x="60" y="606" fill="#161616">20 дек.</text><text x="146" y="606" fill="#3A3A3A">1</text><text x="212" y="606" fill="#3A3A3A">09:00–10:30</text>
-    <text x="322" y="604" fill="#161616" font-weight="600">Алексей</text><text x="516" y="606" fill="#5C5C5C">Volkswagen Polo</text>
-    <rect x="680" y="592" width="110" height="20" rx="10" fill="#F3F5FF"/><text x="691" y="606" fill="#3B5CF6" font-size="10">ЗАПЛАНИРОВАНО</text>
-    <text x="866" y="606" fill="#3A3A3A">3 200 ₽</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <defs>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#0f0f0c" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <rect width="1280" height="760" fill="#F4F4F2"/>
+
   <!-- Sidebar -->
-  <rect x="1000" y="226" width="236" height="462" fill="#FFFFFF" stroke="#E0E0E0"/>
-  <rect x="1000" y="226" width="236" height="38" fill="#F5F5F5"/>
-  <line x1="1000" y1="264" x2="1236" y2="264" stroke="#E0E0E0"/>
-  <text x="1016" y="250" font-size="10" letter-spacing="1" fill="#6B6B6B">БЛИЖАЙШИЕ</text>
-  <rect x="1182" y="236" width="38" height="19" rx="9.5" fill="#FFFFFF" stroke="#E0E0E0"/>
-  <text x="1197" y="249" font-size="10" fill="#161616">7</text>
-  <g font-size="11">
-    <rect x="1000" y="264" width="3" height="56" fill="#3B5CF6"/>
-    <text x="1016" y="284" fill="#161616">1</text><text x="1032" y="284" fill="#3B5CF6">18 дек.</text><text x="1188" y="284" fill="#3A3A3A">09:00</text>
-    <text x="1016" y="303" fill="#161616" font-weight="600" font-size="12">Иван Петров</text>
-    <line x1="1000" y1="320" x2="1236" y2="320" stroke="#EFEFEF"/>
-    <rect x="1000" y="320" width="3" height="56" fill="#B45309"/>
-    <text x="1016" y="340" fill="#161616">2</text><text x="1032" y="340" fill="#3B5CF6">18 дек.</text><text x="1188" y="340" fill="#3A3A3A">09:30</text>
-    <text x="1016" y="359" fill="#161616" font-weight="600" font-size="12">Мария Соколова</text>
-    <line x1="1000" y1="376" x2="1236" y2="376" stroke="#EFEFEF"/>
-    <rect x="1000" y="376" width="3" height="56" fill="#3B5CF6"/>
-    <text x="1016" y="396" fill="#161616">1</text><text x="1032" y="396" fill="#3B5CF6">20 дек.</text><text x="1188" y="396" fill="#3A3A3A">09:00</text>
-    <text x="1016" y="415" fill="#161616" font-weight="600" font-size="12">Алексей</text>
-    <text x="1016" y="472" fill="#6B6B6B" font-size="10">ещё 4 …</text>
+  <rect x="22" y="22" width="34" height="34" rx="10" fill="#FFFFFF" stroke="#E5E5E2"/>
+  <g fill="none" stroke="#181816" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M39 28v4M34 32l2.5 2.5M44 32l-2.5 2.5M30 39h4M44 39h4"/>
+    <path d="M35 47a5 5 0 0 0 8 0"/>
+    <rect x="34" y="37" width="14" height="7" rx="3"/>
   </g>
-  <!-- Footer hint -->
-  <text x="44" y="716" font-size="11" fill="#6B6B6B">Офлайн · без установки · данные в localStorage / Profile · экспорт JSON и CSV</text>
+  <text x="66" y="38" font-size="14" font-weight="600" fill="#181816" letter-spacing="-0.2">Запись на ремонт</text>
+  <text x="66" y="54" font-size="11.5" fill="#777773">Автосервис</text>
+
+  <rect x="16" y="92" width="178" height="36" rx="10" fill="#E8E8E4"/>
+  <rect x="26" y="100" width="16" height="16" rx="3" fill="none" stroke="#3B5CF6" stroke-width="1.5"/>
+  <path d="M26 105h16M32 105v11" stroke="#3B5CF6" stroke-width="1.5" fill="none"/>
+  <text x="52" y="114" font-size="13" font-weight="600" fill="#181816">Все записи</text>
+  <rect x="26" y="143" width="16" height="16" rx="3" fill="none" stroke="#8A8A86" stroke-width="1.5"/>
+  <path d="M30 142v3M39 142v3M26 148h16M30 152h3M37 152h3" stroke="#8A8A86" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <text x="52" y="156" font-size="13" font-weight="500" fill="#777773">Таймлайн дня</text>
+
+  <text x="22" y="666" font-size="11" fill="#777773">Тема</text>
+  <rect x="18" y="676" width="174" height="34" rx="10" fill="#F7F7F5" stroke="#E5E5E2"/>
+  <rect x="20" y="678" width="56" height="30" rx="8" fill="#FFFFFF" stroke="#E5E5E2"/>
+  <circle cx="34" cy="693" r="4" fill="none" stroke="#181816" stroke-width="1.3"/>
+  <path d="M37 690a5 5 0 1 0 2 8 5 5 0 0 1-2-8z" fill="#181816"/>
+  <text x="44" y="697" font-size="11" font-weight="500" fill="#181816">Тёмная</text>
+  <text x="88" y="697" font-size="11" fill="#777773">Светлая</text>
+  <text x="142" y="697" font-size="11" fill="#777773">Аврора</text>
+  <circle cx="23" cy="731" r="3.5" fill="#34C759"/>
+  <text x="32" y="735" font-size="11.5" fill="#777773">Локально · без интернета</text>
+
+  <!-- Workspace -->
+  <rect x="222" y="12" width="1046" height="736" rx="18" fill="#FFFFFF" stroke="#E5E5E2"/>
+
+  <!-- Topbar -->
+  <rect x="240" y="32" width="34" height="34" rx="9" fill="#F7F7F5" stroke="#E5E5E2"/>
+  <text x="257" y="55" font-size="18" fill="#2E2E2B" text-anchor="middle">‹</text>
+  <rect x="281" y="32" width="158" height="34" rx="9" fill="#F7F7F5" stroke="#E5E5E2"/>
+  <text x="359" y="53" font-size="13" font-weight="500" fill="#181816" text-anchor="middle">19.12.2026</text>
+  <rect x="446" y="32" width="34" height="34" rx="9" fill="#F7F7F5" stroke="#E5E5E2"/>
+  <text x="463" y="55" font-size="18" fill="#2E2E2B" text-anchor="middle">›</text>
+  <rect x="487" y="32" width="74" height="34" rx="9" fill="#F7F7F5" stroke="#E5E5E2"/>
+  <text x="524" y="53" font-size="12.5" font-weight="500" fill="#181816" text-anchor="middle">Сегодня</text>
+  <rect x="1132" y="32" width="118" height="34" rx="9" fill="#1B1B19"/>
+  <text x="1191" y="53" font-size="12.5" font-weight="600" fill="#FAFAF7" text-anchor="middle">+ Новая запись</text>
+  <line x1="222" y1="82" x2="1268" y2="82" stroke="#EFEFEC"/>
+
+  <!-- Stats -->
+  <g>
+    <rect x="240" y="98" width="194" height="64" rx="12" fill="#FFFFFF" stroke="#E5E5E2"/>
+    <rect x="252" y="113" width="34" height="34" rx="10" fill="#F7F7F5" stroke="#E5E5E2"/>
+    <rect x="263" y="125" width="12" height="10" rx="2" fill="none" stroke="#2E2E2B" stroke-width="1.4"/>
+    <text x="298" y="122" font-size="11.5" fill="#777773">Всего записей</text>
+    <text x="298" y="145" font-size="21" font-weight="600" fill="#181816">4</text>
+
+    <rect x="444" y="98" width="194" height="64" rx="12" fill="#FFFFFF" stroke="#E5E5E2"/>
+    <rect x="456" y="113" width="34" height="34" rx="10" fill="#F7F7F5" stroke="#E5E5E2"/>
+    <path d="M468 124l10 6-10 6z" fill="#2E2E2B"/>
+    <text x="502" y="122" font-size="11.5" fill="#777773">В работе</text>
+    <text x="502" y="145" font-size="21" font-weight="600" fill="#181816">1</text>
+
+    <rect x="648" y="98" width="194" height="64" rx="12" fill="#FFFFFF" stroke="#E5E5E2"/>
+    <rect x="660" y="113" width="34" height="34" rx="10" fill="#F7F7F5" stroke="#E5E5E2"/>
+    <text x="677" y="135" font-size="13" font-weight="600" fill="#2E2E2B" text-anchor="middle">1</text>
+    <text x="706" y="122" font-size="11.5" fill="#777773">Пост 1</text>
+    <text x="706" y="145" font-size="21" font-weight="600" fill="#181816">2</text>
+
+    <rect x="852" y="98" width="194" height="64" rx="12" fill="#FFFFFF" stroke="#E5E5E2"/>
+    <rect x="864" y="113" width="34" height="34" rx="10" fill="#F7F7F5" stroke="#E5E5E2"/>
+    <text x="881" y="135" font-size="13" font-weight="600" fill="#2E2E2B" text-anchor="middle">2</text>
+    <text x="910" y="122" font-size="11.5" fill="#777773">Пост 2</text>
+    <text x="910" y="145" font-size="21" font-weight="600" fill="#181816">1</text>
+
+    <rect x="1056" y="98" width="194" height="64" rx="12" fill="#FFFFFF" stroke="#E5E5E2"/>
+    <rect x="1068" y="113" width="34" height="34" rx="10" fill="#F7F7F5" stroke="#E5E5E2"/>
+    <text x="1085" y="135" font-size="13" font-weight="600" fill="#2E2E2B" text-anchor="middle">3</text>
+    <text x="1114" y="122" font-size="11.5" fill="#777773">Пост 3</text>
+    <text x="1114" y="145" font-size="21" font-weight="600" fill="#181816">0</text>
+  </g>
+
+  <!-- Board card -->
+  <rect x="240" y="178" width="736" height="540" rx="14" fill="#FFFFFF" stroke="#E5E5E2"/>
+  <text x="258" y="207" font-size="15" font-weight="600" fill="#181816">Расписание · суббота, 19 декабря 2026 г.</text>
+  <circle cx="600" cy="202" r="3.5" fill="#3B5CF6"/>
+  <text x="609" y="206" font-size="11.5" fill="#777773">Запланировано</text>
+  <circle cx="696" cy="202" r="3.5" fill="#B45309"/>
+  <text x="705" y="206" font-size="11.5" fill="#777773">В работе</text>
+  <circle cx="765" cy="202" r="3.5" fill="#047857"/>
+  <text x="774" y="206" font-size="11.5" fill="#777773">Готово</text>
+  <line x1="241" y1="226" x2="975" y2="226" stroke="#EFEFEC"/>
+
+  <!-- Board header -->
+  <path d="M241 226h734v34H241z" fill="#F7F7F5"/>
+  <line x1="241" y1="260" x2="975" y2="260" stroke="#E5E5E2"/>
+  <text x="274" y="248" font-size="11.5" fill="#777773" text-anchor="middle">Время</text>
+  <rect x="426" y="232" width="22" height="22" rx="7" fill="#FFFFFF" stroke="#E5E5E2"/>
+  <text x="437" y="248" font-size="11.5" font-weight="600" fill="#2E2E2B" text-anchor="middle">1</text>
+  <text x="456" y="248" font-size="13" font-weight="600" fill="#181816">Пост 1</text>
+  <rect x="659" y="232" width="22" height="22" rx="7" fill="#FFFFFF" stroke="#E5E5E2"/>
+  <text x="670" y="248" font-size="11.5" font-weight="600" fill="#2E2E2B" text-anchor="middle">2</text>
+  <text x="689" y="248" font-size="13" font-weight="600" fill="#181816">Пост 2</text>
+  <rect x="892" y="232" width="22" height="22" rx="7" fill="#FFFFFF" stroke="#E5E5E2"/>
+  <text x="903" y="248" font-size="11.5" font-weight="600" fill="#2E2E2B" text-anchor="middle">3</text>
+  <text x="922" y="248" font-size="13" font-weight="600" fill="#181816">Пост 3</text>
+  <line x1="307" y1="226" x2="307" y2="718" stroke="#EFEFEC"/>
+  <line x1="530" y1="226" x2="530" y2="718" stroke="#EFEFEC"/>
+  <line x1="753" y1="226" x2="753" y2="718" stroke="#EFEFEC"/>
+  <rect x="241" y="226" width="66" height="492" fill="#F7F7F5" opacity="0.55" stroke="#EFEFEC"/>
+
+  <!-- Hour lines and labels -->
+  <g stroke="#EFEFEC">
+    <line x1="307" y1="320" x2="975" y2="320"/>
+    <line x1="307" y1="380" x2="975" y2="380"/>
+    <line x1="307" y1="440" x2="975" y2="440"/>
+    <line x1="307" y1="500" x2="975" y2="500"/>
+    <line x1="307" y1="560" x2="975" y2="560"/>
+    <line x1="307" y1="620" x2="975" y2="620"/>
+    <line x1="307" y1="680" x2="975" y2="680"/>
+  </g>
+  <g font-size="11.5" fill="#777773" text-anchor="end">
+    <text x="296" y="264">08:00</text>
+    <text x="296" y="324">09:00</text>
+    <text x="296" y="384">10:00</text>
+    <text x="296" y="444">11:00</text>
+    <text x="296" y="504">12:00</text>
+    <text x="296" y="564">13:00</text>
+    <text x="296" y="624">14:00</text>
+    <text x="296" y="684">15:00</text>
+  </g>
+
+  <!-- Booking cards -->
+  <rect x="318" y="262" width="200" height="55" rx="10" fill="#F3F5FF" stroke="#3B5CF6" stroke-width="1.2"/>
+  <rect x="318" y="262" width="3" height="55" rx="1.5" fill="#3B5CF6"/>
+  <text x="330" y="279" font-size="11" fill="#777773">09:00–10:00</text>
+  <rect x="446" y="268" width="66" height="15" rx="7.5" fill="#FFFFFF" stroke="#E5E5E2"/>
+  <text x="479" y="279" font-size="9.5" fill="#777773" text-anchor="middle">Запланировано</text>
+  <text x="330" y="295" font-size="13" font-weight="600" fill="#181816">Иван Петров</text>
+  <text x="330" y="310" font-size="11.5" fill="#777773">Toyota Camry · А123ВС 77</text>
+
+  <rect x="318" y="382" width="200" height="87" rx="10" fill="#FFF7E8" stroke="#B45309" stroke-width="1.2"/>
+  <rect x="318" y="382" width="3" height="87" rx="1.5" fill="#B45309"/>
+  <text x="330" y="399" font-size="11" fill="#777773">11:00–12:30</text>
+  <rect x="456" y="388" width="52" height="15" rx="7.5" fill="#FFFFFF" stroke="#E5E5E2"/>
+  <text x="482" y="399" font-size="9.5" fill="#777773" text-anchor="middle">В работе</text>
+  <text x="330" y="415" font-size="13" font-weight="600" fill="#181816">Анна Смирнова</text>
+  <text x="330" y="430" font-size="11.5" fill="#777773">Kia Rio · В456ОР 77</text>
+  <text x="330" y="445" font-size="11.5" fill="#777773">Тормозные колодки</text>
+  <text x="330" y="460" font-size="11.5" fill="#777773">8 000 ₽</text>
+
+  <rect x="541" y="322" width="200" height="116" rx="10" fill="#ECFDF5" stroke="#047857" stroke-width="1.2"/>
+  <rect x="541" y="322" width="3" height="116" rx="1.5" fill="#047857"/>
+  <text x="553" y="339" font-size="11" fill="#777773">10:00–12:00</text>
+  <rect x="694" y="328" width="39" height="15" rx="7.5" fill="#FFFFFF" stroke="#E5E5E2"/>
+  <text x="713.5" y="339" font-size="9.5" fill="#777773" text-anchor="middle">Готово</text>
+  <text x="553" y="355" font-size="13" font-weight="600" fill="#181816">Сергей Иванов</text>
+  <text x="553" y="370" font-size="11.5" fill="#777773">Lada Vesta · Е789КХ 77</text>
+  <text x="553" y="388" font-size="11.5" fill="#777773">Диагностика и ремонт</text>
+  <text x="553" y="403" font-size="11.5" fill="#777773">подвески</text>
+  <text x="553" y="420" font-size="11.5" fill="#777773">12 000 ₽</text>
+
+  <rect x="764" y="502" width="200" height="55" rx="10" fill="#F3F5FF" stroke="#3B5CF6" stroke-width="1.2"/>
+  <rect x="764" y="502" width="3" height="55" rx="1.5" fill="#3B5CF6"/>
+  <text x="776" y="519" font-size="11" fill="#777773">13:00–14:00</text>
+  <rect x="892" y="508" width="66" height="15" rx="7.5" fill="#FFFFFF" stroke="#E5E5E2"/>
+  <text x="925" y="519" font-size="9.5" fill="#777773" text-anchor="middle">Запланировано</text>
+  <text x="776" y="535" font-size="13" font-weight="600" fill="#181816">Мария Кузнецова</text>
+  <text x="776" y="550" font-size="11.5" fill="#777773">Hyundai Solaris · К321МН 77</text>
+
+  <!-- Now line -->
+  <line x1="307" y1="604" x2="975" y2="604" stroke="#3B5CF6"/>
+  <circle cx="307" cy="604" r="3.5" fill="#3B5CF6"/>
+  <rect x="930" y="594" width="42" height="19" rx="9.5" fill="#3B5CF6"/>
+  <text x="951" y="607" font-size="10.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">17:25</text>
+
+  <!-- Side card -->
+  <rect x="990" y="178" width="260" height="300" rx="14" fill="#FFFFFF" stroke="#E5E5E2"/>
+  <text x="1004" y="206" font-size="13" font-weight="600" fill="#181816">Ближайшие</text>
+  <rect x="1204" y="191" width="32" height="20" rx="10" fill="#F7F7F5" stroke="#E5E5E2"/>
+  <text x="1220" y="205" font-size="11" font-weight="600" fill="#777773" text-anchor="middle">4</text>
+  <line x1="991" y1="222" x2="1249" y2="222" stroke="#EFEFEC"/>
+
+  <!-- Hovered upcoming item -->
+  <rect x="997" y="229" width="246" height="58" rx="10" fill="#F7F7F5" stroke="#E5E5E2" filter="url(#soft)"/>
+  <rect x="997" y="234" width="3" height="48" rx="1.5" fill="#3B5CF6"/>
+  <rect x="1008" y="238" width="20" height="15" rx="6" fill="#F7F7F5" stroke="#E5E5E2"/>
+  <text x="1018" y="249" font-size="10.5" font-weight="600" fill="#2E2E2B" text-anchor="middle">1</text>
+  <text x="1034" y="249" font-size="11" font-weight="500" fill="#3B5CF6">19 дек.</text>
+  <text x="1229" y="249" font-size="11" fill="#2E2E2B" text-anchor="end">09:00</text>
+  <text x="1008" y="267" font-size="13" font-weight="600" fill="#181816">Иван Петров</text>
+  <text x="1008" y="282" font-size="11.5" fill="#777773">Toyota Camry · А123ВС 77</text>
+
+  <rect x="997" y="293" width="3" height="44" rx="1.5" fill="#B45309"/>
+  <rect x="1008" y="296" width="20" height="15" rx="6" fill="#F7F7F5" stroke="#E5E5E2"/>
+  <text x="1018" y="307" font-size="10.5" font-weight="600" fill="#2E2E2B" text-anchor="middle">1</text>
+  <text x="1034" y="307" font-size="11" font-weight="500" fill="#3B5CF6">19 дек.</text>
+  <text x="1229" y="307" font-size="11" fill="#2E2E2B" text-anchor="end">11:00</text>
+  <text x="1008" y="325" font-size="13" font-weight="600" fill="#181816">Анна Смирнова</text>
+  <text x="1008" y="340" font-size="11.5" fill="#777773">Kia Rio · В456ОР 77</text>
+  <line x1="1008" y1="350" x2="1236" y2="350" stroke="#EFEFEC"/>
+
+  <rect x="997" y="355" width="3" height="44" rx="1.5" fill="#047857"/>
+  <rect x="1008" y="358" width="20" height="15" rx="6" fill="#F7F7F5" stroke="#E5E5E2"/>
+  <text x="1018" y="369" font-size="10.5" font-weight="600" fill="#2E2E2B" text-anchor="middle">3</text>
+  <text x="1034" y="369" font-size="11" font-weight="500" fill="#3B5CF6">19 дек.</text>
+  <text x="1229" y="369" font-size="11" fill="#2E2E2B" text-anchor="end">13:00</text>
+  <text x="1008" y="387" font-size="13" font-weight="600" fill="#181816">Мария Кузнецова</text>
+  <text x="1008" y="402" font-size="11.5" fill="#777773">Hyundai Solaris · К321МН 77</text>
+  <line x1="1008" y1="412" x2="1236" y2="412" stroke="#EFEFEC"/>
+
+  <rect x="997" y="417" width="3" height="44" rx="1.5" fill="#3B5CF6"/>
+  <rect x="1008" y="420" width="20" height="15" rx="6" fill="#F7F7F5" stroke="#E5E5E2"/>
+  <text x="1018" y="431" font-size="10.5" font-weight="600" fill="#2E2E2B" text-anchor="middle">1</text>
+  <text x="1034" y="431" font-size="11" font-weight="500" fill="#3B5CF6">22 дек.</text>
+  <text x="1229" y="431" font-size="11" fill="#2E2E2B" text-anchor="end">10:00</text>
+  <text x="1008" y="449" font-size="13" font-weight="600" fill="#181816">Ольга Морозова</text>
+  <text x="1008" y="464" font-size="11.5" fill="#777773">Nissan Qashqai · Н987УФ 77</text>
 </svg>
