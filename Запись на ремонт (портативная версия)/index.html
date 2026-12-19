@@ -349,6 +349,14 @@ h1,h2,h3,h4{font-family:var(--font-mono);font-weight:400;letter-spacing:-.01em;c
 .booking.canceled{opacity:.55}
 .booking.canceled:hover{opacity:.75}
 
+/* Ручка изменения длительности (нижний край плашки) */
+.b-resize{position:absolute;left:0;right:0;bottom:0;height:9px;cursor:ns-resize;z-index:3;touch-action:none}
+.b-resize::after{content:"";position:absolute;left:50%;bottom:2px;width:26px;height:2px;margin-left:-13px;border-radius:999px;background:var(--line-strong);opacity:.55;transition:opacity .15s,background .15s}
+.booking:hover .b-resize::after{opacity:1;background:var(--accent)}
+.booking.resizing{transition:none;box-shadow:var(--shadow-sm);outline:1px solid var(--accent);outline-offset:-1px;z-index:6}
+body.resizing{user-select:none;-webkit-user-select:none;cursor:ns-resize}
+body.resizing .booking{transition:none}
+
 /* Текущее время */
 .now-line{
   position:absolute;left:var(--time-w);right:0;height:1px;
@@ -500,6 +508,19 @@ h1,h2,h3,h4{font-family:var(--font-mono);font-weight:400;letter-spacing:-.01em;c
 #mDurationHint{margin-top:10px;font-family:var(--font-mono);font-size:13px;color:var(--muted)}
 #mDurationHint.over{color:var(--danger)}
 
+/* ---------- Контекстное меню статуса ---------- */
+.ctx-menu{
+  position:fixed;z-index:90;min-width:210px;background:var(--surface);border:1px solid var(--line-strong);
+  box-shadow:var(--shadow);padding:0;font-family:var(--font-mono);font-size:12px;color:var(--text);
+}
+.ctx-menu[hidden]{display:none}
+.ctx-title{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.ctx-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:0;padding:8px 12px;color:var(--emphasis);font:inherit;cursor:pointer}
+.ctx-item:hover,.ctx-item:focus-visible{background:var(--hover);color:var(--text);outline:none}
+.ctx-item i{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.ctx-item.active{background:var(--surface-2);color:var(--text)}
+.ctx-check{margin-left:auto;color:var(--accent)}
+
 /* ---------- Уведомление ---------- */
 .toast{
   position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);
@@ -521,7 +542,7 @@ h1,h2,h3,h4{font-family:var(--font-mono);font-weight:400;letter-spacing:-.01em;c
     --st-moved-color:#555;--st-moved-bg:#f7f7f7;
   }
   body{background:#fff;color:#222;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .topbar,.footer,.board-title .legend,.board-title .view-tabs,.add-btn,.now-line,.side-card,.filter-bar,.overlay,.toast{display:none!important}
+  .topbar,.footer,.board-title .legend,.board-title .view-tabs,.add-btn,.now-line,.side-card,.filter-bar,.overlay,.toast,.ctx-menu{display:none!important}
   .app{padding:0;max-width:none}
   .work-area{display:block}
   .board-card,.stat{box-shadow:none}
@@ -805,6 +826,8 @@ h1,h2,h3,h4{font-family:var(--font-mono);font-weight:400;letter-spacing:-.01em;c
     </form>
   </div>
 </div>
+
+<div class="ctx-menu" id="statusMenu" role="menu" aria-label="Изменить статус записи" hidden></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1231,6 +1254,7 @@ h1,h2,h3,h4{font-family:var(--font-mono);font-weight:400;letter-spacing:-.01em;c
                '<div class="b-time">'+timeText+'</div>' +
                '<div class="b-client">'+esc(b.client)+'</div>' + car + work +
                (priceText ? '<div class="b-work">'+esc(priceText)+'</div>' : '') +
+               '<div class="b-resize" title="Потяните, чтобы изменить длительность"></div>' +
                '</div>';
       }).join('');
       col.innerHTML = html;
@@ -1675,7 +1699,11 @@ h1,h2,h3,h4{font-family:var(--font-mono);font-weight:400;letter-spacing:-.01em;c
   }
 
   // --- Клик по пустому месту на таймлайне ---
+  var suppressBoardClickUntil = 0;
+
   function boardClick(ev){
+    if(Date.now() < suppressBoardClickUntil) return;
+    if(ev.target.closest('.b-resize')) return;
     var booking = ev.target.closest('.booking');
     if(booking){
       var rec = state.bookings.filter(function(b){ return b.id === booking.getAttribute('data-id'); })[0];
@@ -1698,6 +1726,202 @@ h1,h2,h3,h4{font-family:var(--font-mono);font-weight:400;letter-spacing:-.01em;c
     if(minutes > END - 60) minutes = END - 60;
     openModal({ date:state.date, post:col.getAttribute('data-post'), start:minToTime(minutes), duration:'60' });
   }
+
+  // --- Изменение длительности перетаскиванием нижнего края плашки ---
+  var resizeState = null;
+
+  function resizeDurationFromPointer(ev, st){
+    var rect = st.col.getBoundingClientRect();
+    var minutes = START + ((ev.clientY - rect.top) / HOUR_H) * 60;
+    var snapped = Math.round(minutes / 30) * 30;
+    var maxDur = Math.min(MAX_DURATION, END - st.startMin);
+    var dur = snapped - st.startMin;
+    if(dur < 30) dur = 30;
+    if(dur > maxDur) dur = maxDur;
+    var candidate = Math.floor(dur / 30) * 30;
+    if(candidate < 30) candidate = 30;
+    // Не даём создать третью машину на посту в то же время
+    while(candidate >= 30 && candidate <= maxDur && st.rec.status !== 'canceled' &&
+          conflict(st.post, st.date, st.startMin, st.startMin + candidate, st.id)){
+      candidate -= 30;
+    }
+    if(candidate >= 30 && candidate <= maxDur) return candidate;
+    return st.origDuration;
+  }
+
+  function applyResizePreview(st, dur){
+    var height = Math.max(dur / 60 * HOUR_H - 3, 22);
+    st.el.style.height = height + 'px';
+    var timeEl = st.el.querySelector('.b-time');
+    if(timeEl) timeEl.textContent = st.rec.start + '–' + minToTime(st.startMin + dur);
+  }
+
+  function startResize(ev, handle){
+    var el = handle.closest('.booking');
+    if(!el) return;
+    var rec = state.bookings.filter(function(b){ return b.id === el.getAttribute('data-id'); })[0];
+    if(!rec || rec.status === 'moved') return;
+    var col = el.closest('.post-col');
+    if(!col) return;
+    var startMin = timeToMin(rec.start);
+    if(isNaN(startMin)) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    resizeState = {
+      id: rec.id, el: el, col: col, rec: rec,
+      post: +rec.post, date: rec.date, startMin: startMin,
+      origDuration: +rec.duration || 60, duration: +rec.duration || 60
+    };
+    el.classList.add('resizing');
+    document.body.classList.add('resizing');
+    document.addEventListener('mousemove', onResizeMove);
+    document.addEventListener('mouseup', onResizeEnd);
+  }
+
+  function onResizeMove(ev){
+    if(!resizeState) return;
+    var st = resizeState;
+    var dur = resizeDurationFromPointer(ev, st);
+    if(dur === st.duration) return;
+    st.duration = dur;
+    applyResizePreview(st, dur);
+  }
+
+  function cancelResize(){
+    if(!resizeState) return;
+    var st = resizeState;
+    resizeState = null;
+    document.removeEventListener('mousemove', onResizeMove);
+    document.removeEventListener('mouseup', onResizeEnd);
+    document.body.classList.remove('resizing');
+    st.el.classList.remove('resizing');
+    applyResizePreview(st, st.origDuration);
+    suppressBoardClickUntil = Date.now() + 300;
+  }
+
+  function onResizeEnd(){
+    if(!resizeState) return;
+    var st = resizeState;
+    resizeState = null;
+    document.removeEventListener('mousemove', onResizeMove);
+    document.removeEventListener('mouseup', onResizeEnd);
+    document.body.classList.remove('resizing');
+    st.el.classList.remove('resizing');
+    suppressBoardClickUntil = Date.now() + 300;
+    if(st.duration !== st.origDuration){
+      st.rec.duration = st.duration;
+      var endTime = minToTime(timeToMin(st.rec.start) + st.duration);
+      var nowIso = new Date().toISOString();
+      state.bookings.forEach(function(b){
+        if(b && b.status === 'moved' && b.originId === st.rec.id && b.movedTo){
+          b.movedTo = { date: st.rec.date, start: st.rec.start, end: endTime };
+          b.movedAt = nowIso;
+        }
+      });
+      save();
+      renderAll();
+      toast('Длительность: ' + durationText(st.duration));
+    } else {
+      applyResizePreview(st, st.origDuration);
+    }
+  }
+
+  // --- Контекстное меню: смена статуса правой кнопкой мыши ---
+  var statusMenuId = null;
+
+  function closeStatusMenu(){
+    var menu = $('statusMenu');
+    if(menu && !menu.hidden) menu.hidden = true;
+    statusMenuId = null;
+  }
+
+  function openStatusMenu(ev, rec){
+    if(!rec) return;
+    var menu = $('statusMenu');
+    if(rec.status === 'moved'){
+      closeStatusMenu();
+      toast('Это след перенесённой записи — статус меняется у самой записи');
+      return;
+    }
+    ev.preventDefault();
+    var keys = ['planned', 'active', 'done', 'canceled'];
+    var html = '<div class="ctx-title">Статус записи</div>' + keys.map(function(key){
+      var st = STATUS[key];
+      var active = rec.status === key;
+      return '<button type="button" class="ctx-item' + (active ? ' active' : '') + '" role="menuitemradio" aria-checked="' + (active ? 'true' : 'false') + '" data-status="' + key + '">' +
+        '<i style="background:var(--st-' + key + '-color)"></i>' +
+        '<span>' + st.label + '</span>' +
+        (active ? '<span class="ctx-check" aria-hidden="true">✓</span>' : '') +
+        '</button>';
+    }).join('');
+    menu.innerHTML = html;
+    menu.hidden = false;
+    statusMenuId = rec.id;
+    var mw = menu.offsetWidth || 210;
+    var mh = menu.offsetHeight || 200;
+    var x = ev.clientX || 0;
+    var y = ev.clientY || 0;
+    var maxX = Math.max(8, (window.innerWidth || 1024) - mw - 8);
+    var maxY = Math.max(8, (window.innerHeight || 768) - mh - 8);
+    if(x > maxX) x = maxX;
+    if(y > maxY) y = maxY;
+    if(x < 8) x = 8;
+    if(y < 8) y = 8;
+    menu.style.left = x + 'px';
+    menu.style.top = y + 'px';
+  }
+
+  function applyStatusChange(id, newStatus){
+    var rec = state.bookings.filter(function(b){ return b.id === id; })[0];
+    if(!rec || rec.status === 'moved') return;
+    if(rec.status === newStatus) return;
+    if(newStatus !== 'canceled'){
+      var s = timeToMin(rec.start);
+      var e = s + (+rec.duration || 0);
+      if(conflict(+rec.post, rec.date, s, e, rec.id)){
+        toast('На этом посту уже две машины в выбранное время');
+        return;
+      }
+    }
+    rec.status = newStatus;
+    save();
+    renderAll();
+    toast('Статус: ' + (STATUS[newStatus] ? STATUS[newStatus].label : newStatus));
+  }
+
+  function recordFromContextTarget(ev){
+    var el = ev.target.closest('.booking[data-id], tr[data-id], .up-mini[data-id]');
+    if(!el) return null;
+    var id = el.getAttribute('data-id');
+    return state.bookings.filter(function(b){ return b.id === id; })[0] || null;
+  }
+
+  $('board').addEventListener('contextmenu', function(ev){
+    var rec = recordFromContextTarget(ev);
+    if(rec) openStatusMenu(ev, rec);
+  });
+  $('allBody').addEventListener('contextmenu', function(ev){
+    var rec = recordFromContextTarget(ev);
+    if(rec) openStatusMenu(ev, rec);
+  });
+  $('upcoming').addEventListener('contextmenu', function(ev){
+    var rec = recordFromContextTarget(ev);
+    if(rec) openStatusMenu(ev, rec);
+  });
+  $('statusMenu').addEventListener('click', function(ev){
+    var btn = ev.target.closest('[data-status]');
+    if(!btn || !statusMenuId) return;
+    var id = statusMenuId;
+    var newStatus = btn.getAttribute('data-status');
+    closeStatusMenu();
+    applyStatusChange(id, newStatus);
+  });
+  document.addEventListener('mousedown', function(ev){
+    var menu = $('statusMenu');
+    if(menu && !menu.hidden && !ev.target.closest('#statusMenu')) closeStatusMenu();
+  });
+  window.addEventListener('resize', closeStatusMenu);
+  window.addEventListener('scroll', closeStatusMenu, true);
 
   // --- Экспорт / импорт ---
   function exportData(){
@@ -1842,6 +2066,10 @@ h1,h2,h3,h4{font-family:var(--font-mono);font-weight:400;letter-spacing:-.01em;c
   $('moveForm').addEventListener('submit', moveSubmit);
   $('form').addEventListener('submit', submitForm);
   $('board').addEventListener('click', boardClick);
+  $('board').addEventListener('mousedown', function(ev){
+    var handle = ev.target.closest('.b-resize');
+    if(handle) startResize(ev, handle);
+  });
 
   // Подсветить нужную строку в общей таблице
   function flashRow(id){
@@ -1893,6 +2121,8 @@ h1,h2,h3,h4{font-family:var(--font-mono);font-weight:400;letter-spacing:-.01em;c
   $('moveOverlay').addEventListener('mousedown', function(ev){ if(ev.target === this) closeMove(); });
   document.addEventListener('keydown', function(ev){
     if(ev.key !== 'Escape') return;
+    if(!$('statusMenu').hidden){ closeStatusMenu(); return; }
+    if(resizeState){ cancelResize(); return; }
     if($('moveOverlay').classList.contains('open')) closeMove();
     else if($('overlay').classList.contains('open')) closeModal();
   });
