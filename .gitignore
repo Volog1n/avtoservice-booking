@@ -1,0 +1,10 @@
+# Runtime data and logs of the portable build
+Profile/
+*.log
+
+# OS / editor files
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/
