@@ -622,6 +622,21 @@ body.resizing .booking{transition:none}
 .field input::placeholder,.field textarea::placeholder{color:var(--muted);opacity:.85}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px var(--focus-halo)}
 .field textarea{resize:vertical;min-height:64px}
+.client-field{position:relative}
+.client-suggest{
+  position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:30;
+  background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;
+  box-shadow:var(--shadow);padding:4px;max-height:220px;overflow-y:auto;overscroll-behavior:contain;
+}
+.client-suggest[hidden]{display:none}
+.cs-item{
+  display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;
+  border:0;background:transparent;border-radius:8px;padding:7px 8px;text-align:left;
+  cursor:pointer;color:var(--text);transition:background .14s ease;
+}
+.cs-item:hover,.cs-item.active{background:var(--hover)}
+.cs-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cs-meta{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .hint{font-size:12px;color:var(--muted)}
 .error{display:none;margin-top:14px;background:var(--danger-bg);border:1px solid var(--danger-line);color:var(--danger);padding:10px 12px;border-radius:9px;font-size:13px}
 .error.show{display:block}
@@ -993,9 +1008,10 @@ body.resizing .booking{transition:none}
               <option value="720">Весь день (08:00–20:00)</option>
             </select>
           </div>
-          <div class="field">
+          <div class="field client-field">
             <label for="fClient">Клиент *</label>
-            <input type="text" id="fClient" maxlength="60" placeholder="Имя или организация" required>
+            <input type="text" id="fClient" maxlength="60" placeholder="Имя или организация" required autocomplete="off" aria-autocomplete="list" aria-controls="clientSuggest" aria-expanded="false">
+            <div class="client-suggest" id="clientSuggest" role="listbox" aria-label="Ранее записанные клиенты" hidden></div>
           </div>
           <div class="field">
             <label for="fPhone">Телефон</label>
@@ -1087,6 +1103,7 @@ body.resizing .booking{transition:none}
     <div class="modal-body">
       <ul class="help-list">
         <li><b>Новая запись</b> — кнопка слева или щелчок по пустому месту на таймлайне в нужное время.</li>
+        <li><b>Клиенты запоминаются</b> — начните вводить имя в поле «Клиент»: появятся подсказки из прошлых записей. Выбор подставит телефон, автомобиль и госномер, если эти поля пустые.</li>
         <li><b>Вторая машина на то же время</b> — правая кнопка мыши по плашке → «Ещё машина на это время».</li>
         <li><b>Статус</b> — правая кнопка мыши по плашке, строке таблицы или карточке «Ближайших».</li>
         <li><b>Длительность</b> — потяните нижний край плашки на таймлайне. Рабочий день: 08:00–20:00.</li>
@@ -2093,7 +2110,100 @@ body.resizing .booking{transition:none}
     document.body.classList.toggle('modal-open', open);
   }
 
+  // --- Подсказки клиентов из прошлых записей ---
+  var clientSugItems = [], clientSugIndex = -1;
+
+  function clientDirectory(){
+    var map = {}, out = [];
+    for(var i = 0; i < state.bookings.length; i++){
+      var b = state.bookings[i];
+      if(!b || b.status === 'moved') continue;
+      var name = String(b.client || '').trim();
+      if(!name) continue;
+      var key = name.toLowerCase().replace(/\s+/g, ' ');
+      var score = String(b.date || '') + ' ' + String(b.start || '');
+      var d = map[key];
+      if(!d){
+        d = { name:name, phone:'', car:'', plate:'', lastDate:b.date || '', lastScore:score, count:0,
+              phoneScore:'', carScore:'', plateScore:'' };
+        map[key] = d; out.push(d);
+      }
+      d.count++;
+      if(score >= d.lastScore){ d.lastScore = score; d.name = name; d.lastDate = b.date || ''; }
+      var fields = ['phone', 'car', 'plate'];
+      for(var fi = 0; fi < fields.length; fi++){
+        var f = fields[fi];
+        var fScore = f + 'Score';
+        if(b[f] && score >= d[fScore]){ d[f] = String(b[f]); d[fScore] = score; }
+      }
+    }
+    out.sort(function(a, b){ return b.lastScore.localeCompare(a.lastScore); });
+    return out;
+  }
+
+  function getClientSuggestions(query){
+    var q = String(query || '').trim().toLowerCase();
+    if(!q) return [];
+    var all = clientDirectory(), starts = [], contains = [];
+    for(var i = 0; i < all.length; i++){
+      var n = all[i].name.toLowerCase();
+      if(n.indexOf(q) === 0) starts.push(all[i]);
+      else if(n.indexOf(q) !== -1) contains.push(all[i]);
+    }
+    return starts.concat(contains).slice(0, 8);
+  }
+
+  function hideClientSuggestions(){
+    var box = $('clientSuggest'), input = $('fClient');
+    if(box){ box.hidden = true; box.innerHTML = ''; }
+    if(input) input.setAttribute('aria-expanded', 'false');
+    clientSugItems = [];
+    clientSugIndex = -1;
+  }
+
+  function renderClientSuggestions(){
+    var input = $('fClient'), box = $('clientSuggest');
+    if(!input || !box) return;
+    clientSugItems = getClientSuggestions(input.value);
+    clientSugIndex = -1;
+    if(!clientSugItems.length){ hideClientSuggestions(); return; }
+    box.innerHTML = clientSugItems.map(function(c, idx){
+      var parts = [];
+      if(c.phone) parts.push(c.phone);
+      if(c.car) parts.push(c.car);
+      if(c.plate) parts.push(c.plate);
+      var meta = parts.map(esc).join(' · ');
+      if(c.lastDate) meta += (meta ? ' · ' : '') + esc(fmtDateShort(c.lastDate));
+      return '<button type="button" class="cs-item" role="option" id="cs-opt-' + idx + '" data-index="' + idx + '">' +
+        '<span class="cs-name">' + esc(c.name) + '</span>' +
+        '<span class="cs-meta">' + (meta || 'Ранее записан') + '</span></button>';
+    }).join('');
+    box.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+  }
+
+  function moveClientSuggestion(delta){
+    if(!clientSugItems.length) return;
+    if(clientSugIndex < 0) clientSugIndex = delta > 0 ? 0 : clientSugItems.length - 1;
+    else clientSugIndex = (clientSugIndex + delta + clientSugItems.length) % clientSugItems.length;
+    var items = $('clientSuggest').querySelectorAll('.cs-item');
+    for(var i = 0; i < items.length; i++) items[i].classList.toggle('active', i === clientSugIndex);
+    var cur = items[clientSugIndex];
+    if(cur && cur.scrollIntoView) cur.scrollIntoView({ block:'nearest' });
+  }
+
+  function applyClientSuggestion(idx){
+    var c = clientSugItems[idx];
+    if(!c) return;
+    $('fClient').value = c.name;
+    if(!$('fPhone').value.trim() && c.phone) $('fPhone').value = c.phone;
+    if(!$('fCar').value.trim() && c.car) $('fCar').value = c.car;
+    if(!$('fPlate').value.trim() && c.plate) $('fPlate').value = c.plate;
+    hideClientSuggestions();
+  }
+
   function openModal(data){
+    hideClientSuggestions();
     editingId = data && data.id ? data.id : null;
     setError($('error'), '');
     $('modalTitle').textContent = editingId ? 'Редактировать запись' : 'Новая запись';
@@ -2157,6 +2267,7 @@ body.resizing .booking{transition:none}
 
   function closeModal(){
     closeMove();
+    hideClientSuggestions();
     $('overlay').classList.remove('open');
     syncBodyLock();
     editingId = null;
@@ -2910,8 +3021,44 @@ body.resizing .booking{transition:none}
   $('overlay').addEventListener('mousedown', function(ev){ if(ev.target === this) closeModal(); });
   $('moveOverlay').addEventListener('mousedown', function(ev){ if(ev.target === this) closeMove(); });
   $('helpOverlay').addEventListener('mousedown', function(ev){ if(ev.target === this) closeHelp(); });
+
+  // Подсказки клиентов: ввод, клавиатура, выбор мышью
+  $('fClient').addEventListener('input', renderClientSuggestions);
+  $('fClient').addEventListener('keydown', function(ev){
+    var key = ev.key;
+    if(key === 'ArrowDown' || key === 'ArrowUp'){
+      if($('clientSuggest').hidden) renderClientSuggestions();
+      if(clientSugItems.length){
+        ev.preventDefault();
+        moveClientSuggestion(key === 'ArrowDown' ? 1 : -1);
+      }
+      return;
+    }
+    if(key === 'Enter'){
+      if(!$('clientSuggest').hidden && clientSugIndex >= 0){
+        ev.preventDefault();
+        applyClientSuggestion(clientSugIndex);
+      }
+      return;
+    }
+    if(key === 'Escape'){
+      if(!$('clientSuggest').hidden){ ev.preventDefault(); ev.stopPropagation(); hideClientSuggestions(); }
+      return;
+    }
+    if(key === 'Tab') hideClientSuggestions();
+  });
+  $('clientSuggest').addEventListener('mousedown', function(ev){ ev.preventDefault(); });
+  $('clientSuggest').addEventListener('click', function(ev){
+    var item = ev.target.closest('.cs-item');
+    if(!item) return;
+    applyClientSuggestion(+item.getAttribute('data-index'));
+  });
+  document.addEventListener('mousedown', function(ev){
+    if(!$('clientSuggest').hidden && !ev.target.closest('#clientSuggest') && ev.target !== $('fClient')) hideClientSuggestions();
+  });
   document.addEventListener('keydown', function(ev){
     if(ev.key !== 'Escape') return;
+    if(!$('clientSuggest').hidden){ hideClientSuggestions(); return; }
     if(!$('statusMenu').hidden){ closeStatusMenu(); return; }
     if(resizeState){ cancelResize(); return; }
     if(splitState){ cancelPostSplit(); return; }
