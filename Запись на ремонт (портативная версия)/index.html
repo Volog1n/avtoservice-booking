@@ -421,16 +421,17 @@ body.col-resizing .booking{pointer-events:none}
 .b-plate{color:var(--emphasis)}
 .b-work{font-size:12px;line-height:1.35;margin-top:3px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .b-tag{
-  position:absolute;right:6px;top:5px;
+  position:absolute;right:6px;top:5px;z-index:1;
   font-size:10.5px;font-weight:500;letter-spacing:0;
   padding:0 7px;border-radius:999px;line-height:1.55;
   background:var(--surface);border:1px solid var(--line);color:var(--muted);
+  white-space:nowrap;
 }
 
 /* 45–77 минут: время, клиент, а ниже в одну строку госномер и работа */
-.booking.mid{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:baseline;padding:4px 8px}
+.booking.mid{display:grid;grid-template-columns:minmax(0,0.85fr) minmax(0,1.15fr);column-gap:8px;align-items:baseline;padding:4px 8px}
 .booking.mid .b-time,.booking.mid .b-client{grid-column:1/-1}
-.booking.mid .b-time{font-size:11px;line-height:1.2}
+.booking.mid .b-time{font-size:11px;line-height:1.2;padding-right:104px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .booking.mid .b-client{font-size:12.5px;line-height:1.25;margin-top:0}
 .booking.mid .b-car{grid-column:1;font-size:11.5px;line-height:1.25}
 .booking.mid .b-work{grid-column:2;margin-top:0;font-size:11.5px;line-height:1.25;display:block;white-space:nowrap;text-overflow:ellipsis;-webkit-line-clamp:unset}
@@ -441,41 +442,49 @@ body.col-resizing .booking{pointer-events:none}
 .booking.oneline .b-work{-webkit-line-clamp:1}
 .booking.oneline .b-work + .b-price{display:none}
 
-/* 30–45 минут: компактная сетка; госномер и работа остаются видны */
-.booking.short{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:baseline;padding:1px 8px}
-.booking.short .b-tag{display:none}
-.booking.short .b-time{grid-column:1/-1;font-size:11px;line-height:1.1}
-.booking.short .b-client{grid-column:1/-1;font-size:11.5px;line-height:1.1;margin-top:0}
-.booking.short .b-car{grid-column:1;font-size:10.5px;line-height:1.1}
-.booking.short .b-work{grid-column:2;margin-top:0;font-size:10.5px;line-height:1.1;display:block;white-space:nowrap;text-overflow:ellipsis;-webkit-line-clamp:unset}
+/* 30–45 минут: компактная сетка; статус, госномер и работа остаются видны */
+.booking.short{display:grid;grid-template-columns:78px minmax(0,1fr);column-gap:6px;align-items:baseline;padding:1px 8px}
+.booking.short .b-tag{position:static;grid-column:2;grid-row:1;justify-self:end;align-self:center;font-size:9.5px;line-height:1.35;padding:0 5px}
+.booking.short .b-time{grid-column:1;grid-row:1;font-size:11px;line-height:1.1;white-space:nowrap}
+.booking.short .b-client{grid-column:1/-1;grid-row:2;font-size:11.5px;line-height:1.1;margin-top:0}
+.booking.short .b-car{grid-column:1;grid-row:3;font-size:10.5px;line-height:1.1}
+.booking.short .b-work{grid-column:2;grid-row:3;margin-top:0;font-size:10.5px;line-height:1.1;display:block;white-space:nowrap;text-overflow:ellipsis;-webkit-line-clamp:unset}
 .booking.short.has-plate .b-model,.booking.short .b-sep{display:none}
 .booking.short .b-work + .b-price{display:none}
-.booking.short.tiny{padding:0 8px}
+.booking.short.tiny{grid-template-columns:minmax(0,1fr) auto;padding:0 8px}
 .booking.short.tiny .b-time{display:none}
-.booking.short.tiny .b-client{font-size:11px;line-height:1.05}
-.booking.short.tiny .b-car,.booking.short.tiny .b-work{font-size:10px;line-height:1.05}
+.booking.short.tiny .b-tag{font-size:9px;line-height:1.3;padding:0 4px}
+.booking.short.tiny .b-client{grid-column:1;grid-row:1;font-size:11px;line-height:1.05}
+.booking.short.tiny .b-car{grid-column:1;grid-row:2;font-size:10px;line-height:1.05}
+.booking.short.tiny .b-work{grid-column:2;grid-row:2;font-size:10px;line-height:1.05}
 
-/* Две машины в одно время — плашки встают рядом; госномер и работа тоже видны */
-.booking.narrow{display:block;padding:2px 6px}
-.booking.narrow .b-tag{display:none}
-.booking.narrow .b-time{font-size:10.5px;line-height:1.15}
-.booking.narrow .b-client{font-size:11.5px;line-height:1.15;margin-top:1px}
-.booking.narrow .b-car,.booking.narrow .b-work{font-size:10.5px;line-height:1.15;margin-top:0;display:block;white-space:nowrap;text-overflow:ellipsis;-webkit-line-clamp:unset}
+/* Две машины в одно время — плашки встают рядом; статус, госномер и работа тоже видны */
+.booking.narrow{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:4px;align-items:baseline;padding:2px 6px}
+.booking.narrow .b-tag{position:static;grid-column:2;grid-row:1;justify-self:end;align-self:center;font-size:8.5px;line-height:1.35;padding:0 4px}
+.booking.narrow .b-time{grid-column:1;grid-row:1;font-size:10px;line-height:1.15;white-space:nowrap}
+.booking.narrow .b-client{grid-column:1/-1;grid-row:2;font-size:11px;line-height:1.15;margin-top:1px}
+.booking.narrow .b-car{grid-column:1/-1;grid-row:3;font-size:10px;line-height:1.15;margin-top:0;display:block;white-space:nowrap;text-overflow:ellipsis}
+.booking.narrow .b-work{grid-column:1/-1;grid-row:4;font-size:10px;line-height:1.15;margin-top:0;display:block;white-space:nowrap;text-overflow:ellipsis;-webkit-line-clamp:unset}
 .booking.narrow.has-plate .b-model,.booking.narrow .b-sep{display:none}
 .booking.narrow .b-work + .b-price{display:none}
 .booking.narrow:not(.mid):not(.short) .b-work:not(.b-price){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal}
-.booking.narrow.short{padding:1px 6px}
+.booking.narrow.short{grid-template-columns:minmax(0,1fr) auto;padding:1px 6px}
 .booking.narrow.short .b-time{display:none}
-.booking.narrow.short .b-client{font-size:11px;line-height:1.1;margin-top:0}
-.booking.narrow.short .b-car,.booking.narrow.short .b-work{font-size:10.5px;line-height:1.1}
+.booking.narrow.short .b-tag{grid-column:2;grid-row:1;font-size:8.5px;line-height:1.35;padding:0 4px}
+.booking.narrow.short .b-client{grid-column:1;grid-row:1;font-size:10.5px;line-height:1.1;margin-top:0}
+.booking.narrow.short .b-car{grid-column:1/-1;grid-row:2;font-size:10px;line-height:1.1}
+.booking.narrow.short .b-work{grid-column:1/-1;grid-row:3;font-size:10px;line-height:1.1}
+.booking.narrow.tiny{grid-template-columns:minmax(0,1fr) auto;padding:1px 6px}
 .booking.narrow.tiny .b-time,.booking.narrow.tiny .b-client{display:none}
-.booking.narrow.tiny .b-car,.booking.narrow.tiny .b-work{font-size:10px;line-height:1.1}
+.booking.narrow.tiny .b-tag{grid-column:2;grid-row:1;font-size:8px;line-height:1.3;padding:0 3px}
+.booking.narrow.tiny .b-car{grid-column:1;grid-row:1;font-size:9.5px;line-height:1.15}
+.booking.narrow.tiny .b-work{grid-column:1/-1;grid-row:2;font-size:9.5px;line-height:1.15}
 .booking.narrow .b-to{font-size:12px}
-.booking.narrow.tiny .b-time{display:none}
 
 /* След записи, перенесённой на другой день */
 .booking.moved{display:block;padding:4px 8px;border-style:dashed;border-left-width:3px;box-shadow:none}
 .booking.moved:hover{transform:none;box-shadow:none}
+.booking.moved .b-tag{position:absolute;right:6px;top:4px;font-size:9px;line-height:1.35;padding:0 5px}
 .booking.moved .b-client{text-decoration:line-through;text-decoration-color:var(--muted);color:var(--muted)}
 .booking.moved .b-to{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
@@ -1702,6 +1711,12 @@ body.resizing .booking{transition:none}
                   (isNarrow ? ' narrow' : '') + (b.plate ? ' has-plate' : '');
         var timeText = esc(b.start) + '–' + esc(minToTime(e));
         var priceText = fmtPrice(b.price);
+        // В узких и самых коротких плашках используем короткую подпись статуса,
+        // чтобы бейдж статуса всегда помещался и был виден.
+        var shortLabel = { planned:'План', active:'В работе', done:'Готово', canceled:'Отмена', moved:'Перенос' }[stKey] || st.label;
+        var compactTag = isNarrow || height < 34;
+        var tagText = compactTag ? shortLabel : st.label;
+        var shownTime = isNarrow ? esc(b.start) : timeText;
         var tipParts = [timeText, b.client];
         if(b.car) tipParts.push(b.car);
         if(b.plate) tipParts.push(b.plate);
@@ -1722,8 +1737,8 @@ body.resizing .booking{transition:none}
               esc(b.movedTo.start) + (b.movedTo.end ? '–' + esc(b.movedTo.end) : '')
             : '→ перенесено';
           return '<div class="'+cls+'" data-id="'+esc(b.id)+'" style="'+style+'" title="'+tip+'">' +
-                 '<span class="b-tag" style="color:var(--st-'+stKey+'-color)">'+st.label+'</span>' +
-                 '<div class="b-time">'+timeText+'</div>' +
+                 '<span class="b-tag" style="color:var(--st-'+stKey+'-color)">'+esc(tagText)+'</span>' +
+                 '<div class="b-time">'+shownTime+'</div>' +
                  '<div class="b-client">'+esc(b.client)+'</div>' +
                  '<div class="b-to">'+to+'</div></div>';
         }
@@ -1735,8 +1750,8 @@ body.resizing .booking{transition:none}
           ? '<div class="b-car">'+carParts.join('<span class="b-sep"> · </span>')+'</div>'
           : '';
         return '<div class="'+cls+'" data-id="'+esc(b.id)+'" style="'+style+'" title="'+tip+'">' +
-               '<span class="b-tag" style="color:var(--st-'+stKey+'-color)">'+st.label+'</span>' +
-               '<div class="b-time">'+timeText+'</div>' +
+               '<span class="b-tag" style="color:var(--st-'+stKey+'-color)">'+esc(tagText)+'</span>' +
+               '<div class="b-time">'+shownTime+'</div>' +
                '<div class="b-client">'+esc(b.client)+'</div>' + car + work +
                (priceText ? '<div class="b-work b-price">'+esc(priceText)+'</div>' : '') +
                '<div class="b-resize" title="Потяните, чтобы изменить длительность"></div>' +
@@ -2275,7 +2290,9 @@ body.resizing .booking{transition:none}
     var height = Math.max(dur / 60 * HOUR_H - 3, 22);
     st.el.style.height = height + 'px';
     var timeEl = st.el.querySelector('.b-time');
-    if(timeEl) timeEl.textContent = st.rec.start + '–' + minToTime(st.startMin + dur);
+    if(timeEl) timeEl.textContent = st.el.classList.contains('narrow')
+      ? st.rec.start
+      : st.rec.start + '–' + minToTime(st.startMin + dur);
   }
 
   function startResize(ev, handle){
