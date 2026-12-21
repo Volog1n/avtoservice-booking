@@ -417,6 +417,8 @@ body.col-resizing .booking{pointer-events:none}
 .b-time{font-family:var(--font-mono);font-size:11.5px;line-height:1.3;letter-spacing:.01em;color:var(--muted);font-variant-numeric:tabular-nums}
 .b-client{font-size:13px;line-height:1.3;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;color:var(--text)}
 .b-car{font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.b-sep{color:var(--muted)}
+.b-plate{color:var(--emphasis)}
 .b-work{font-size:12px;line-height:1.35;margin-top:3px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .b-tag{
   position:absolute;right:6px;top:5px;
@@ -424,27 +426,55 @@ body.col-resizing .booking{pointer-events:none}
   padding:0 7px;border-radius:999px;line-height:1.55;
   background:var(--surface);border:1px solid var(--line);color:var(--muted);
 }
-.booking.mid{padding:4px 8px}
-.booking.mid .b-work{display:none}
-.booking.mid .b-time{line-height:1.2}
-.booking.mid .b-client{line-height:1.25;margin-top:0}
-.booking.mid .b-car{line-height:1.25}
-.booking.oneline .b-work{-webkit-line-clamp:1}
-.booking.oneline .b-work + .b-work{display:none}
-.booking.short .b-work,.booking.short .b-car,.booking.short .b-tag{display:none}
-.booking.short{padding:3px 8px}
-.booking.tiny .b-tag,.booking.tiny .b-time{display:none}
-.booking.tiny{padding:2px 8px}
-.booking.tiny .b-client{font-size:12px;margin-top:0}
 
-/* Две машины в одно время — плашки встают рядом */
-.booking.narrow .b-client{font-size:12px}
-.booking.narrow .b-car,.booking.narrow .b-work,.booking.narrow .b-tag{display:none}
+/* 45–77 минут: время, клиент, а ниже в одну строку госномер и работа */
+.booking.mid{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:baseline;padding:4px 8px}
+.booking.mid .b-time,.booking.mid .b-client{grid-column:1/-1}
+.booking.mid .b-time{font-size:11px;line-height:1.2}
+.booking.mid .b-client{font-size:12.5px;line-height:1.25;margin-top:0}
+.booking.mid .b-car{grid-column:1;font-size:11.5px;line-height:1.25}
+.booking.mid .b-work{grid-column:2;margin-top:0;font-size:11.5px;line-height:1.25;display:block;white-space:nowrap;text-overflow:ellipsis;-webkit-line-clamp:unset}
+.booking.mid.has-plate .b-model,.booking.mid .b-sep{display:none}
+.booking.mid .b-work + .b-price{display:none}
+
+/* 78–104 минуты: всё в столбик, работа в одну строку, цена не влезает */
+.booking.oneline .b-work{-webkit-line-clamp:1}
+.booking.oneline .b-work + .b-price{display:none}
+
+/* 30–45 минут: компактная сетка; госномер и работа остаются видны */
+.booking.short{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:baseline;padding:1px 8px}
+.booking.short .b-tag{display:none}
+.booking.short .b-time{grid-column:1/-1;font-size:11px;line-height:1.1}
+.booking.short .b-client{grid-column:1/-1;font-size:11.5px;line-height:1.1;margin-top:0}
+.booking.short .b-car{grid-column:1;font-size:10.5px;line-height:1.1}
+.booking.short .b-work{grid-column:2;margin-top:0;font-size:10.5px;line-height:1.1;display:block;white-space:nowrap;text-overflow:ellipsis;-webkit-line-clamp:unset}
+.booking.short.has-plate .b-model,.booking.short .b-sep{display:none}
+.booking.short .b-work + .b-price{display:none}
+.booking.short.tiny{padding:0 8px}
+.booking.short.tiny .b-time{display:none}
+.booking.short.tiny .b-client{font-size:11px;line-height:1.05}
+.booking.short.tiny .b-car,.booking.short.tiny .b-work{font-size:10px;line-height:1.05}
+
+/* Две машины в одно время — плашки встают рядом; госномер и работа тоже видны */
+.booking.narrow{display:block;padding:2px 6px}
+.booking.narrow .b-tag{display:none}
+.booking.narrow .b-time{font-size:10.5px;line-height:1.15}
+.booking.narrow .b-client{font-size:11.5px;line-height:1.15;margin-top:1px}
+.booking.narrow .b-car,.booking.narrow .b-work{font-size:10.5px;line-height:1.15;margin-top:0;display:block;white-space:nowrap;text-overflow:ellipsis;-webkit-line-clamp:unset}
+.booking.narrow.has-plate .b-model,.booking.narrow .b-sep{display:none}
+.booking.narrow .b-work + .b-price{display:none}
+.booking.narrow:not(.mid):not(.short) .b-work:not(.b-price){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal}
+.booking.narrow.short{padding:1px 6px}
+.booking.narrow.short .b-time{display:none}
+.booking.narrow.short .b-client{font-size:11px;line-height:1.1;margin-top:0}
+.booking.narrow.short .b-car,.booking.narrow.short .b-work{font-size:10.5px;line-height:1.1}
+.booking.narrow.tiny .b-time,.booking.narrow.tiny .b-client{display:none}
+.booking.narrow.tiny .b-car,.booking.narrow.tiny .b-work{font-size:10px;line-height:1.1}
 .booking.narrow .b-to{font-size:12px}
 .booking.narrow.tiny .b-time{display:none}
 
 /* След записи, перенесённой на другой день */
-.booking.moved{border-style:dashed;border-left-width:3px;box-shadow:none}
+.booking.moved{display:block;padding:4px 8px;border-style:dashed;border-left-width:3px;box-shadow:none}
 .booking.moved:hover{transform:none;box-shadow:none}
 .booking.moved .b-client{text-decoration:line-through;text-decoration-color:var(--muted);color:var(--muted)}
 .booking.moved .b-to{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -488,6 +518,7 @@ body.resizing .booking{transition:none}
 .um-time{margin-left:auto;color:var(--emphasis);font-family:var(--font-mono);font-variant-numeric:tabular-nums}
 .um-client{font-size:13px;font-weight:600;color:var(--text);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .um-car{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.um-work{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .up-more{font-size:12px;color:var(--muted);text-align:center;padding:8px 4px;border-top:1px solid var(--line-soft)}
 .mini-post{
   font-size:11px;font-weight:600;color:var(--emphasis);
@@ -1651,15 +1682,35 @@ body.resizing .booking{transition:none}
           height = Math.min(62, Math.max(boardH - top, 0));
         }
         var lanes = (canceled || moved) ? passiveLanes : occLanes;
+        var group = (canceled || moved) ? passive : occupying;
+        // Плашка сужается, только если пересекается с другой записью своей группы.
+        // Записи в другое время на том же посту остаются на всю ширину колонки.
+        var isNarrow = false;
+        if(lanes.count > 1){
+          var bs = timeToMin(b.start), be = bs + (+b.duration || 0);
+          for(var gi = 0; gi < group.length; gi++){
+            var other = group[gi];
+            if(other.id === b.id) continue;
+            var os = timeToMin(other.start), oe = os + (+other.duration || 0);
+            if(bs < oe && be > os){ isNarrow = true; break; }
+          }
+        }
         var cls = 'booking' + (moved ? ' moved' : '') + (canceled ? ' canceled' : '') +
                   (height < 78 ? ' mid' : '') + (height < 105 ? ' oneline' : '') +
                   (height < 45 ? ' short' : '') + (height < 34 ? ' tiny' : '') +
-                  (lanes.count > 1 ? ' narrow' : '');
+                  (isNarrow ? ' narrow' : '') + (b.plate ? ' has-plate' : '');
         var timeText = esc(b.start) + '–' + esc(minToTime(e));
+        var priceText = fmtPrice(b.price);
+        var tipParts = [timeText, b.client];
+        if(b.car) tipParts.push(b.car);
+        if(b.plate) tipParts.push(b.plate);
+        if(b.work) tipParts.push(b.work);
+        if(priceText) tipParts.push(priceText);
+        var tip = esc(tipParts.filter(function(x){ return x; }).join(' · '));
         var style = 'top:'+top+'px;height:'+height+'px;' +
                     'background:var(--st-'+stKey+'-bg);border-color:var(--st-'+stKey+'-color)';
         // Пересекающиеся записи своей группы делим по ширине колонки, чтобы обе были видны
-        if(lanes.count > 1){
+        if(isNarrow){
           var pct = 100 / lanes.count;
           style += ';left:calc(' + (lanes.map[b.id] * pct) + '% + 6px)' +
                    ';right:auto;width:calc(' + pct + '% - 9px)';
@@ -1669,20 +1720,24 @@ body.resizing .booking{transition:none}
             ? '→ ' + esc(fmtDateShort(b.movedTo.date)) + ', ' +
               esc(b.movedTo.start) + (b.movedTo.end ? '–' + esc(b.movedTo.end) : '')
             : '→ перенесено';
-          return '<div class="'+cls+'" data-id="'+esc(b.id)+'" style="'+style+'">' +
+          return '<div class="'+cls+'" data-id="'+esc(b.id)+'" style="'+style+'" title="'+tip+'">' +
                  '<span class="b-tag" style="color:var(--st-'+stKey+'-color)">'+st.label+'</span>' +
                  '<div class="b-time">'+timeText+'</div>' +
                  '<div class="b-client">'+esc(b.client)+'</div>' +
                  '<div class="b-to">'+to+'</div></div>';
         }
         var work = b.work ? '<div class="b-work">'+esc(b.work)+'</div>' : '';
-        var car = b.car ? '<div class="b-car">'+esc(b.car)+(b.plate?' · '+esc(b.plate):'')+'</div>' : '';
-        var priceText = fmtPrice(b.price);
-        return '<div class="'+cls+'" data-id="'+esc(b.id)+'" style="'+style+'">' +
+        var carParts = [];
+        if(b.car) carParts.push('<span class="b-model">'+esc(b.car)+'</span>');
+        if(b.plate) carParts.push('<span class="b-plate">'+esc(b.plate)+'</span>');
+        var car = carParts.length
+          ? '<div class="b-car">'+carParts.join('<span class="b-sep"> · </span>')+'</div>'
+          : '';
+        return '<div class="'+cls+'" data-id="'+esc(b.id)+'" style="'+style+'" title="'+tip+'">' +
                '<span class="b-tag" style="color:var(--st-'+stKey+'-color)">'+st.label+'</span>' +
                '<div class="b-time">'+timeText+'</div>' +
                '<div class="b-client">'+esc(b.client)+'</div>' + car + work +
-               (priceText ? '<div class="b-work">'+esc(priceText)+'</div>' : '') +
+               (priceText ? '<div class="b-work b-price">'+esc(priceText)+'</div>' : '') +
                '<div class="b-resize" title="Потяните, чтобы изменить длительность"></div>' +
                '</div>';
       }).join('');
@@ -1748,14 +1803,17 @@ body.resizing .booking{transition:none}
       var st = STATUS[b.status] || STATUS.planned;
       var stKey = STATUS[b.status] ? b.status : 'planned';
       var pr = 'post-' + (+b.post);
-      var car = b.car
-        ? '<div class="um-car">'+esc(b.car)+(b.plate?' · '+esc(b.plate):'')+'</div>'
-        : '';
-      return '<div class="up-mini" data-date="'+esc(b.date)+'" data-id="'+esc(b.id)+'" style="border-left-color:var(--st-'+stKey+'-color)">' +
+      var carBits = [];
+      if(b.car) carBits.push(esc(b.car));
+      if(b.plate) carBits.push(esc(b.plate));
+      var car = carBits.length ? '<div class="um-car">'+carBits.join(' · ')+'</div>' : '';
+      var work = b.work ? '<div class="um-work">'+esc(b.work)+'</div>' : '';
+      var tip = esc([b.client, b.car, b.plate, b.work].filter(function(x){ return x; }).join(' · '));
+      return '<div class="up-mini" data-date="'+esc(b.date)+'" data-id="'+esc(b.id)+'" style="border-left-color:var(--st-'+stKey+'-color)" title="'+tip+'">' +
         '<div class="um-top"><span class="mini-post '+pr+'">'+esc(b.post)+'</span>' +
           '<span class="um-date">'+esc(fmtDateShort(b.date))+'</span>' +
           '<span class="um-time">'+esc(b.start)+'</span></div>' +
-        '<div class="um-client">'+esc(b.client)+'</div>' + car +
+        '<div class="um-client">'+esc(b.client)+'</div>' + car + work +
         '</div>';
     }).join('');
     if(all.length > list.length){
