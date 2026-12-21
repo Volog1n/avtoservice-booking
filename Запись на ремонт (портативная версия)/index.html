@@ -389,7 +389,7 @@ h1,h2,h3,h4{font-family:var(--font-sans);font-weight:600;letter-spacing:-.02em;c
 body.col-resizing{user-select:none;-webkit-user-select:none;cursor:col-resize}
 body.col-resizing .booking{pointer-events:none}
 
-.board{position:relative;height:calc(var(--hour) * 14)}
+.board{position:relative;height:calc(var(--hour) * 12)}
 .time-col{position:relative;border-right:1px solid var(--line-soft);background:var(--surface-2)}
 .time-label{position:absolute;right:10px;transform:translateY(-50%);font-family:var(--font-mono);font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .time-label:first-child{transform:translateY(2px)}
@@ -877,7 +877,7 @@ body.resizing .booking{transition:none}
           </div>
           <div class="field">
             <label for="fStart">Начало *</label>
-            <input type="time" id="fStart" step="1800" min="08:00" max="21:00" required>
+            <input type="time" id="fStart" step="1800" min="08:00" max="19:30" required>
           </div>
           <div class="field">
             <label for="fDuration">Длительность</label>
@@ -889,7 +889,8 @@ body.resizing .booking{transition:none}
               <option value="300">5 часов</option>
               <option value="360">6 часов</option>
               <option value="480">8 часов</option>
-              <option value="840">Весь день (08:00–22:00)</option>
+              <option value="600">10 часов</option>
+              <option value="720">Весь день (08:00–20:00)</option>
             </select>
           </div>
           <div class="field">
@@ -958,11 +959,11 @@ body.resizing .booking{transition:none}
           </div>
           <div class="field">
             <label for="mStart">Начало *</label>
-            <input type="time" id="mStart" step="1800" min="08:00" max="21:00" required>
+            <input type="time" id="mStart" step="1800" min="08:00" max="19:30" required>
           </div>
           <div class="field">
             <label for="mEnd">До какого времени *</label>
-            <input type="time" id="mEnd" step="1800" min="08:30" max="22:00" required>
+            <input type="time" id="mEnd" step="1800" min="08:30" max="20:00" required>
           </div>
         </div>
         <div class="hint" id="mDurationHint"></div>
@@ -991,8 +992,8 @@ body.resizing .booking{transition:none}
   var KEY = 'zapis-na-remont-v1';
   var SETTINGS_KEY = 'zapis-na-remont-v1-settings';
   var START = 8 * 60;        // начало рабочего дня, 08:00
-  var END   = 22 * 60;       // конец рабочего дня, 22:00
-  var MAX_DURATION = 840;    // максимальная длительность — весь рабочий день (08:00–22:00)
+  var END   = 20 * 60;       // конец рабочего дня, 20:00
+  var MAX_DURATION = 720;    // максимальная длительность — весь рабочий день (08:00–20:00)
   var MAX_OVERLAP  = 2;      // сколько машин можно записать на пост в одно время
   var MAX_POSTS    = 8;      // максимум постов в расписании
   var HOUR_H = 60;           // высота часа в пикселях (совпадает с --hour)
@@ -2032,7 +2033,7 @@ body.resizing .booking{transition:none}
       price = String(Math.round(priceNum * 100) / 100);
     }
     if(!isFinite(duration) || Math.floor(duration) !== duration || duration <= 0 || duration > MAX_DURATION){
-      setError(errorEl, 'Укажите корректную длительность (целое число минут больше 0 и не больше 840).');
+      setError(errorEl, 'Укажите корректную длительность (целое число минут больше 0 и не больше ' + MAX_DURATION + ').');
       return false;
     }
     var e = s + duration;
@@ -2197,7 +2198,7 @@ body.resizing .booking{transition:none}
       return;
     }
     if(e - s > MAX_DURATION){
-      setError($('mError'), 'Максимальная длительность — весь рабочий день (14 часов).');
+      setError($('mError'), 'Максимальная длительность — весь рабочий день (' + durationText(MAX_DURATION) + ').');
       return;
     }
     if(saveWith({ date:$('mDate').value, start:$('mStart').value, duration:e-s }, $('mError'), 'Запись перенесена')){
@@ -2619,7 +2620,7 @@ body.resizing .booking{transition:none}
   $('fNextDayBtn').addEventListener('click', function(){ shiftFormDate(1); });
   // «Весь день» удобно начинать с открытия, без ручной правки времени
   $('fDuration').addEventListener('change', function(){
-    if(+this.value === 840) $('fStart').value = minToTime(START);
+    if(+this.value === MAX_DURATION) $('fStart').value = minToTime(START);
   });
   $('mNextDayBtn').addEventListener('click', function(){
     if($('mDate').value) $('mDate').value = shiftDate($('mDate').value, 1);
