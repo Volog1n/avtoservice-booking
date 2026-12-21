@@ -168,7 +168,7 @@ h1,h2,h3,h4{font-family:var(--font-sans);font-weight:600;letter-spacing:-.02em;c
 }
 .sidebar{
   position:sticky;top:12px;height:calc(100vh - 24px);
-  display:flex;flex-direction:column;gap:18px;
+  display:flex;flex-direction:column;gap:14px;
   padding:14px 10px 12px;
   background:var(--sidebar);border-radius:var(--radius-xl);
   overflow-y:auto;overscroll-behavior:contain;
@@ -197,7 +197,7 @@ h1,h2,h3,h4{font-family:var(--font-sans);font-weight:600;letter-spacing:-.02em;c
 .view-tab{
   display:flex;align-items:center;gap:9px;width:100%;
   border:0;background:transparent;border-radius:10px;
-  padding:9px 10px;font-size:13px;font-weight:500;letter-spacing:0;
+  padding:8px 10px;font-size:13px;font-weight:500;letter-spacing:0;
   color:var(--muted);text-align:left;white-space:nowrap;
   transition:background .16s ease,color .16s ease,transform .16s ease;
 }
@@ -207,8 +207,49 @@ h1,h2,h3,h4{font-family:var(--font-sans);font-weight:600;letter-spacing:-.02em;c
 .view-tab.active{background:var(--nav-active);color:var(--text);font-weight:600}
 .view-tab.active svg{color:var(--accent);opacity:1}
 
+/* Действия, поиск, статусы и данные в боковой панели */
+.side-actions{display:flex;flex-direction:column;gap:7px;padding:0 2px}
+.sidebar .add-btn{margin-left:0;width:100%;height:34px;justify-content:center;padding:0 12px;font-size:12.5px}
+.side-search{position:relative;display:flex;align-items:center}
+.side-search svg{position:absolute;left:9px;color:var(--muted);pointer-events:none}
+.side-search input{
+  width:100%;height:32px;border:1px solid var(--line);border-radius:9px;
+  background:var(--surface-2);color:var(--text);padding:0 9px 0 28px;font-size:12px;outline:none;
+  transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+.side-search input::placeholder{color:var(--muted);opacity:.9}
+.side-search input:hover{border-color:var(--line-strong);background:var(--hover)}
+.side-search input:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px var(--focus-halo)}
+.side-group{display:flex;flex-direction:column;gap:5px;padding:0 2px;min-width:0}
+.side-filters{display:flex;flex-direction:column;gap:2px}
+.side-filter{
+  display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;
+  border-radius:9px;padding:6px 8px;color:var(--muted);font-size:12.5px;font-weight:500;
+  text-align:left;cursor:pointer;transition:background .16s ease,color .16s ease;
+}
+.side-filter i{width:7px;height:7px;border-radius:50%;flex:none}
+.side-filter span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-filter b{
+  font-size:11px;font-weight:600;color:var(--muted);background:var(--surface-2);
+  border:1px solid var(--line);border-radius:999px;padding:0 6px;line-height:1.6;min-width:22px;text-align:center;
+}
+.side-filter:hover{background:var(--hover);color:var(--text)}
+.side-filter:hover b{color:var(--text)}
+.side-filter.active{background:var(--nav-active);color:var(--text);font-weight:600}
+.side-filter.active b{background:var(--surface);color:var(--text)}
+.side-data{display:flex;flex-direction:column;gap:2px}
+.side-action{
+  display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;
+  border-radius:9px;padding:6px 8px;color:var(--muted);font-size:12.5px;font-weight:500;
+  text-align:left;white-space:nowrap;cursor:pointer;transition:background .16s ease,color .16s ease,transform .12s ease;
+}
+.side-action:hover{background:var(--hover);color:var(--text)}
+.side-action:active{transform:scale(.99)}
+.side-ico{width:16px;text-align:center;flex:none;font-size:12px;opacity:.85}
+.side-help{margin-top:2px}
+
 /* Переключатель темы в боковой панели */
-.side-bottom{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding:0 2px}
+.side-bottom{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding:10px 2px 0;border-top:1px solid var(--line-soft)}
 .side-label{font-size:11px;font-weight:500;color:var(--muted);padding:0 4px}
 .theme-switch{display:flex;gap:2px;height:34px;padding:2px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
 .theme-btn{
@@ -220,8 +261,10 @@ h1,h2,h3,h4{font-family:var(--font-sans);font-weight:600;letter-spacing:-.02em;c
 .theme-btn:hover{background:var(--hover);color:var(--text)}
 .theme-btn[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.10),0 0 0 1px var(--line)}
 .theme-btn svg{flex:none}
-.side-status{display:flex;align-items:center;gap:7px;padding:6px 6px 2px;font-size:11.5px;color:var(--muted)}
+.side-status{display:flex;align-items:center;gap:7px;padding:4px 6px 0;font-size:11.5px;color:var(--muted)}
 .status-dot{width:7px;height:7px;border-radius:50%;background:#34C759;flex:none;box-shadow:0 0 0 3px rgba(52,199,89,.14)}
+.help-list{margin:0;padding:0 0 0 18px;color:var(--body);font-size:13.5px;line-height:1.55;display:flex;flex-direction:column;gap:8px}
+.help-list li::marker{color:var(--muted)}
 
 /* ---------- Шапка рабочей области ---------- */
 .topbar{
@@ -676,13 +719,24 @@ body.resizing .booking{transition:none}
   .app{grid-template-columns:1fr;padding:10px;gap:10px}
   .sidebar{
     position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;
-    gap:10px 12px;padding:10px 12px;border-radius:16px;
+    gap:8px 12px;padding:10px 12px;border-radius:16px;
     background:var(--surface);border:1px solid var(--line);
   }
   .brand{padding:0;margin-right:auto}
-  .sidebar .view-tabs{flex-direction:row;flex-wrap:wrap;order:3;width:100%}
-  .view-tab{width:auto;flex:1;justify-content:center}
-  .side-bottom{margin-top:0;flex-direction:row;align-items:center;padding:0}
+  .side-actions{flex-direction:row;flex:1 1 100%;order:2;padding:0;gap:6px}
+  .sidebar .add-btn{width:auto;flex:none}
+  .side-search{flex:1;min-width:160px}
+  .side-group{width:100%;order:4;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px;padding:0}
+  .side-group .side-label{display:none}
+  .side-group .view-tabs{flex-direction:row;flex-wrap:wrap;order:0;width:100%}
+  .view-tab{width:auto;flex:1;justify-content:center;padding:7px 8px}
+  .side-filters{flex-direction:row;flex-wrap:wrap;width:100%;gap:4px}
+  .side-filter{width:auto;flex:1;justify-content:center;padding:6px 8px}
+  .side-filter span{flex:0 1 auto}
+  .side-data{flex-direction:row;flex-wrap:wrap;width:100%;gap:2px}
+  .side-action{width:auto;flex:1;justify-content:center;padding:6px 8px}
+  .side-help{flex:1 1 100%}
+  .side-bottom{margin-top:0;flex-direction:row;flex-wrap:wrap;align-items:center;padding:0;border-top:0}
   .side-label,.side-status{display:none}
   .theme-switch{width:auto}
   .theme-btn{padding:0 8px}
@@ -696,7 +750,9 @@ body.resizing .booking{transition:none}
 @media(max-width:560px){
   .grid-form{grid-template-columns:1fr}
   .datenav{width:100%;justify-content:flex-start}
-  .add-btn{margin-left:0}
+  .side-actions{flex-direction:column;align-items:stretch}
+  .sidebar .add-btn{width:100%}
+  .side-search{min-width:0}
   .stats{grid-template-columns:1fr}
   .theme-btn span{display:none}
   .theme-btn{padding:0 8px}
@@ -728,15 +784,56 @@ body.resizing .booking{transition:none}
       </div>
     </div>
 
-    <div class="view-tabs" role="group" aria-label="Вид расписания">
-      <button type="button" class="view-tab active" id="viewAllBtn">
-        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M2 6h12M6 6v7.5"/></svg>
-        Все записи
-      </button>
-      <button type="button" class="view-tab" id="viewDayBtn">
-        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M5 1.8v2M11 1.8v2M2 6h12M5 8.5h2M9 8.5h2M5 11h2"/></svg>
-        Таймлайн дня
-      </button>
+    <div class="side-actions">
+      <button class="add-btn side-add" id="addBtn"><span class="plus">+</span> Новая запись</button>
+      <div class="side-search">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
+        <input type="search" id="sideSearch" placeholder="Поиск по записям…" aria-label="Поиск по записям">
+      </div>
+    </div>
+
+    <div class="side-group">
+      <div class="side-label">Расписание</div>
+      <div class="view-tabs" role="group" aria-label="Вид расписания">
+        <button type="button" class="view-tab active" id="viewAllBtn">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M2 6h12M6 6v7.5"/></svg>
+          Все записи
+        </button>
+        <button type="button" class="view-tab" id="viewDayBtn">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M5 1.8v2M11 1.8v2M2 6h12M5 8.5h2M9 8.5h2M5 11h2"/></svg>
+          Таймлайн дня
+        </button>
+        <button type="button" class="view-tab" id="sideTodayBtn">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M5 1.8v2M11 1.8v2M2 6h12"/><circle cx="8" cy="10.3" r="1.5"/></svg>
+          Сегодня
+        </button>
+      </div>
+    </div>
+
+    <div class="side-group">
+      <div class="side-label">Статусы</div>
+      <div class="side-filters" role="group" aria-label="Быстрый фильтр по статусу">
+        <button type="button" class="side-filter" data-status-filter="active">
+          <i style="background:var(--st-active-color)"></i><span>В работе</span><b id="sideCountActive">0</b>
+        </button>
+        <button type="button" class="side-filter" data-status-filter="planned">
+          <i style="background:var(--st-planned-color)"></i><span>Запланировано</span><b id="sideCountPlanned">0</b>
+        </button>
+        <button type="button" class="side-filter" data-status-filter="done">
+          <i style="background:var(--st-done-color)"></i><span>Готово</span><b id="sideCountDone">0</b>
+        </button>
+      </div>
+    </div>
+
+    <div class="side-group">
+      <div class="side-label">Данные</div>
+      <div class="side-data">
+        <button type="button" class="side-action" id="exportBtn" title="Сохранить резервную копию в JSON"><span class="side-ico" aria-hidden="true">⬇</span><span>Сохранить копию</span></button>
+        <button type="button" class="side-action" id="importBtn" title="Загрузить записи из JSON"><span class="side-ico" aria-hidden="true">⬆</span><span>Загрузить из файла</span></button>
+        <button type="button" class="side-action" id="exportCsvBtn" title="Выгрузить таблицу для Excel"><span class="side-ico" aria-hidden="true">▤</span><span>Экспорт CSV</span></button>
+        <button type="button" class="side-action" id="printBtn" title="Распечатать текущий вид"><span class="side-ico" aria-hidden="true">🖨</span><span>Печать</span></button>
+        <button type="button" class="side-action side-help" id="helpBtn"><span class="side-ico" aria-hidden="true">?</span><span>Как пользоваться</span></button>
+      </div>
     </div>
 
     <div class="side-bottom">
@@ -771,8 +868,6 @@ body.resizing .booking{transition:none}
         <button class="nav-btn" id="nextDay" title="Следующий день" aria-label="Следующий день">›</button>
         <button class="today-btn" id="todayBtn">Сегодня</button>
       </div>
-
-      <button class="add-btn" id="addBtn"><span class="plus">+</span> Новая запись</button>
     </header>
 
   <!-- ============ СВОДКА ============ -->
@@ -848,10 +943,6 @@ body.resizing .booking{transition:none}
   <footer class="footer">
     <span id="dataNote">Данные хранятся в папке приложения (<b>Profile</b>) — копируйте всю папку целиком, и записи переедут вместе с ней.</span>
     <div class="footer-actions">
-      <button class="link-btn" id="exportBtn">⬇ Экспорт в файл</button>
-      <button class="link-btn" id="exportCsvBtn">⬇ Экспорт CSV</button>
-      <button class="link-btn" id="importBtn">⬆ Загрузить из файла</button>
-      <button class="link-btn" id="printBtn">🖨 Печать</button>
       <button class="link-btn danger" id="clearBtn">Очистить всё</button>
     </div>
     <input type="file" id="fileInput" accept=".json,application/json" hidden>
@@ -983,6 +1074,30 @@ body.resizing .booking{transition:none}
         <button type="submit" class="btn btn-primary">Перенести</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- ============ СПРАВКА ============ -->
+<div class="overlay" id="helpOverlay">
+  <div class="modal" style="width:min(560px,100%)" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-head">
+      <h3 id="helpTitle">Как пользоваться</h3>
+      <button type="button" class="x-btn" id="helpCloseBtn" aria-label="Закрыть">×</button>
+    </div>
+    <div class="modal-body">
+      <ul class="help-list">
+        <li><b>Новая запись</b> — кнопка слева или щелчок по пустому месту на таймлайне в нужное время.</li>
+        <li><b>Вторая машина на то же время</b> — правая кнопка мыши по плашке → «Ещё машина на это время».</li>
+        <li><b>Статус</b> — правая кнопка мыши по плашке, строке таблицы или карточке «Ближайших».</li>
+        <li><b>Длительность</b> — потяните нижний край плашки на таймлайне. Рабочий день: 08:00–20:00.</li>
+        <li><b>Поиск и фильтры</b> — строка поиска слева или панель над таблицей. Быстрые фильтры статусов — в левой панели.</li>
+        <li><b>Данные</b> — «Сохранить копию» (JSON) и «Загрузить из файла» для резервной копии и переноса; «Экспорт CSV» — для Excel.</li>
+        <li><b>Печать</b> — печатает текущий вид. Данные хранятся локально в папке <b>Profile</b>, поэтому делайте резервные копии.</li>
+      </ul>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-primary" id="helpOkBtn">Понятно</button>
+    </div>
   </div>
 </div>
 
@@ -1859,6 +1974,7 @@ body.resizing .booking{transition:none}
       return false;
     });
     $('filterCount').textContent = 'Показано: ' + rows.length + ' из ' + allRows.length;
+    updateSidebarFilterState();
     if(!allRows.length){
       $('allBody').innerHTML = '<tr class="empty-row"><td colspan="8">Записей пока нет. Нажмите «Новая запись» или откройте вкладку «Таймлайн дня» и щёлкните по свободному месту.</td></tr>';
       return;
@@ -1908,6 +2024,29 @@ body.resizing .booking{transition:none}
     state.filterStatus = '';
     $('searchInput').value = '';
     $('statusFilter').value = '';
+    if($('sideSearch')) $('sideSearch').value = '';
+    updateSidebarFilterState();
+  }
+
+  // Подсветка активного быстрого фильтра статуса в боковой панели.
+  function updateSidebarFilterState(){
+    var btns = document.querySelectorAll('[data-status-filter]');
+    for(var i = 0; i < btns.length; i++){
+      var active = state.view === 'all' && state.filterStatus === btns[i].getAttribute('data-status-filter');
+      btns[i].classList.toggle('active', active);
+    }
+  }
+
+  // Счётчики статусов в боковой панели.
+  function renderSidebarCounts(){
+    var counts = { planned:0, active:0, done:0 };
+    for(var i = 0; i < state.bookings.length; i++){
+      var st = state.bookings[i].status;
+      if(counts[st] != null) counts[st]++;
+    }
+    if($('sideCountPlanned')) $('sideCountPlanned').textContent = counts.planned;
+    if($('sideCountActive')) $('sideCountActive').textContent = counts.active;
+    if($('sideCountDone')) $('sideCountDone').textContent = counts.done;
   }
 
   function renderAll(){
@@ -1920,6 +2059,7 @@ body.resizing .booking{transition:none}
     $('boardTitle').textContent = all ? 'Все записи' : 'Расписание · ' + fmtDateLong(state.date);
     updatePostsTools();
     renderStats();
+    renderSidebarCounts();
     renderAllTable();
     renderBoard();
     renderUpcoming();
@@ -1947,7 +2087,9 @@ body.resizing .booking{transition:none}
 
   // Пока открыто окно, страница под ним не прокручивается — это убирает «подтормаживания»
   function syncBodyLock(){
-    var open = $('overlay').classList.contains('open') || $('moveOverlay').classList.contains('open');
+    var open = $('overlay').classList.contains('open') ||
+               $('moveOverlay').classList.contains('open') ||
+               $('helpOverlay').classList.contains('open');
     document.body.classList.toggle('modal-open', open);
   }
 
@@ -2018,6 +2160,17 @@ body.resizing .booking{transition:none}
     $('overlay').classList.remove('open');
     syncBodyLock();
     editingId = null;
+  }
+
+  function openHelp(){
+    $('helpOverlay').classList.add('open');
+    syncBodyLock();
+    setTimeout(function(){ $('helpCloseBtn').focus(); }, 30);
+  }
+
+  function closeHelp(){
+    $('helpOverlay').classList.remove('open');
+    syncBodyLock();
   }
 
   // Сохранение записи. params — переопределение даты/времени при переносе.
@@ -2756,18 +2909,50 @@ body.resizing .booking{transition:none}
 
   $('overlay').addEventListener('mousedown', function(ev){ if(ev.target === this) closeModal(); });
   $('moveOverlay').addEventListener('mousedown', function(ev){ if(ev.target === this) closeMove(); });
+  $('helpOverlay').addEventListener('mousedown', function(ev){ if(ev.target === this) closeHelp(); });
   document.addEventListener('keydown', function(ev){
     if(ev.key !== 'Escape') return;
     if(!$('statusMenu').hidden){ closeStatusMenu(); return; }
     if(resizeState){ cancelResize(); return; }
     if(splitState){ cancelPostSplit(); return; }
-    if($('moveOverlay').classList.contains('open')) closeMove();
+    if($('helpOverlay').classList.contains('open')) closeHelp();
+    else if($('moveOverlay').classList.contains('open')) closeMove();
     else if($('overlay').classList.contains('open')) closeModal();
   });
 
-  $('searchInput').addEventListener('input', function(){ state.filterText = this.value; renderAllTable(); });
-  $('statusFilter').addEventListener('change', function(){ state.filterStatus = this.value; renderAllTable(); });
-  $('resetFilterBtn').addEventListener('click', function(){ resetFilter(); renderAllTable(); });
+  // Поиск в боковой панели: всегда доступен, переключает на «Все записи»
+  $('sideSearch').addEventListener('input', function(){
+    state.filterText = this.value;
+    $('searchInput').value = this.value;
+    if(state.view !== 'all') state.view = 'all';
+    renderAll();
+  });
+  $('searchInput').addEventListener('input', function(){
+    state.filterText = this.value;
+    if($('sideSearch')) $('sideSearch').value = this.value;
+    renderAllTable();
+  });
+  $('statusFilter').addEventListener('change', function(){ state.filterStatus = this.value; renderAll(); });
+  $('resetFilterBtn').addEventListener('click', function(){ resetFilter(); renderAll(); });
+
+  // Быстрые фильтры статусов в боковой панели (повторный клик снимает фильтр)
+  Array.prototype.forEach.call(document.querySelectorAll('[data-status-filter]'), function(btn){
+    btn.addEventListener('click', function(){
+      var status = btn.getAttribute('data-status-filter');
+      if(state.view === 'all' && state.filterStatus === status){
+        state.filterStatus = '';
+      } else {
+        state.view = 'all';
+        state.filterStatus = status;
+      }
+      $('statusFilter').value = state.filterStatus;
+      renderAll();
+    });
+  });
+  $('sideTodayBtn').addEventListener('click', function(){ goToDate(todayISO()); });
+  $('helpBtn').addEventListener('click', openHelp);
+  $('helpCloseBtn').addEventListener('click', closeHelp);
+  $('helpOkBtn').addEventListener('click', closeHelp);
   $('exportBtn').addEventListener('click', exportData);
   $('exportCsvBtn').addEventListener('click', exportCsv);
   $('importBtn').addEventListener('click', function(){ $('fileInput').click(); });
