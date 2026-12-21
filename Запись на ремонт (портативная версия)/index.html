@@ -429,7 +429,7 @@ body.col-resizing .booking{pointer-events:none}
 }
 
 /* 45–77 минут: время, клиент, а ниже в одну строку госномер и работа */
-.booking.mid{display:grid;grid-template-columns:minmax(0,0.85fr) minmax(0,1.15fr);column-gap:8px;align-items:baseline;padding:4px 8px}
+.booking.mid{display:grid;grid-template-columns:minmax(0,0.85fr) minmax(0,1.15fr);column-gap:8px;align-items:baseline;align-content:start;padding:4px 8px}
 .booking.mid .b-time,.booking.mid .b-client{grid-column:1/-1}
 .booking.mid .b-time{font-size:11px;line-height:1.2;padding-right:104px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .booking.mid .b-client{font-size:12.5px;line-height:1.25;margin-top:0}
@@ -443,7 +443,7 @@ body.col-resizing .booking{pointer-events:none}
 .booking.oneline .b-work + .b-price{display:none}
 
 /* 30–45 минут: компактная сетка; статус, госномер и работа остаются видны */
-.booking.short{display:grid;grid-template-columns:78px minmax(0,1fr);column-gap:6px;align-items:baseline;padding:1px 8px}
+.booking.short{display:grid;grid-template-columns:78px minmax(0,1fr);column-gap:6px;align-items:baseline;align-content:start;padding:1px 8px}
 .booking.short .b-tag{position:static;grid-column:2;grid-row:1;justify-self:end;align-self:center;font-size:9.5px;line-height:1.35;padding:0 5px}
 .booking.short .b-time{grid-column:1;grid-row:1;font-size:11px;line-height:1.1;white-space:nowrap}
 .booking.short .b-client{grid-column:1/-1;grid-row:2;font-size:11.5px;line-height:1.1;margin-top:0}
@@ -459,7 +459,7 @@ body.col-resizing .booking{pointer-events:none}
 .booking.short.tiny .b-work{grid-column:2;grid-row:2;font-size:10px;line-height:1.05}
 
 /* Две машины в одно время — плашки встают рядом; статус, госномер и работа тоже видны */
-.booking.narrow{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:4px;align-items:baseline;padding:2px 6px}
+.booking.narrow{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:4px;align-items:baseline;align-content:start;padding:2px 6px}
 .booking.narrow .b-tag{position:static;grid-column:2;grid-row:1;justify-self:end;align-self:center;font-size:8.5px;line-height:1.35;padding:0 4px}
 .booking.narrow .b-time{grid-column:1;grid-row:1;font-size:10px;line-height:1.15;white-space:nowrap}
 .booking.narrow .b-client{grid-column:1/-1;grid-row:2;font-size:11px;line-height:1.15;margin-top:1px}
